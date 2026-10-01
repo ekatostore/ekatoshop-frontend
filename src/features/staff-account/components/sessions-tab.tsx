@@ -41,7 +41,7 @@ export function SessionsTab({ subtitle, sessions, history }: { subtitle: string;
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const sorted = [...sessions].sort((a, b) => Number(b.current) - Number(a.current) || b.last_used.localeCompare(a.last_used));
+  const sorted = [...sessions].sort((a, b) => Number(b.current) - Number(a.current) || (b.last_used ?? "").localeCompare(a.last_used ?? ""));
   const devices = new Set(sessions.map((s) => sessionDevice(s).label)).size;
   const failed = history?.filter((h) => h.result !== "success").length ?? null;
   const lastIn = history?.find((h) => h.result === "success");

@@ -4,7 +4,7 @@ import { rawServerJson } from "@/lib/api/raw-server";
 import { serverApi, unwrap } from "@/lib/api/server";
 
 import type { AccountSource, ApiSession, LoginEvent, MyNotificationPrefs, StaffAccount } from "./types";
-import { fromApiSession } from "./ua";
+import { fromApiAccount, fromApiSession } from "./ua";
 
 /**
  * The signed-in staff member's account. Proposed GET ops/me/account/ first;
@@ -13,8 +13,9 @@ import { fromApiSession } from "./ua";
  * timezone and 2FA details then show their defaults).
  */
 export async function getStaffAccount(): Promise<{ account: StaffAccount; source: AccountSource }> {
-  const full = await rawServerJson<StaffAccount>("staff", "/api/v1/ops/me/account/").catch(() => null);
-  if (full?.email) return { account: full, source: "full" };
+  const full = await rawServerJson<Parameters<typeof fromApiAccount>[0]>("staff", "/api/v1/ops/me/account/").catch(() => null);
+  // Sessions come back in the API shape: map them like the fallback does (each needs last_used).
+  if (full?.email) return { account: fromApiAccount(full), source: "full" };
 
   const api = await serverApi("staff");
   const [me, sessions] = await Promise.all([

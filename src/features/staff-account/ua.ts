@@ -1,4 +1,4 @@
-import type { ApiSession, DeviceType, StaffSession } from "./types";
+import type { ApiSession, DeviceType, StaffAccount, StaffSession } from "./types";
 
 export type DeviceKind = "desktop" | "phone" | "tablet" | "app" | "bot" | "unknown";
 
@@ -45,6 +45,15 @@ export function fromApiSession(s: ApiSession): StaffSession {
 }
 
 /**
+ * GET ops/me/account/ → the account the screens render. Its sessions arrive in
+ * the API shape (last_active_at), so they go through fromApiSession like every
+ * other session list - otherwise each one lacks last_used.
+ */
+export function fromApiAccount(raw: Omit<StaffAccount, "sessions"> & { sessions?: ApiSession[] | null }): StaffAccount {
+  return { ...raw, sessions: (raw.sessions ?? []).map(fromApiSession) };
+}
+
+/**
  * Fallback: "Mac · Chrome" from a raw user agent, as close as the UA allows.
  * Browsers don't reveal the Mac model, so desktops read "Mac · Chrome". Pure.
  */
@@ -76,15 +85,17 @@ export function describeDevice(ua: string | undefined | null): { label: string; 
   return { label: browser, kind: "desktop" };
 }
 
-/** "This session" / "2 hours ago" / "3 days ago" / "14 Sep". */
-export function lastUsedLabel(iso: string, current: boolean, now: Date = new Date()): string {
+/** "This session" / "2 hours ago" / "3 days ago" / "14 Sep" ("Unknown" for a missing date - never a crash). */
+export function lastUsedLabel(iso: string | null | undefined, current: boolean, now: Date = new Date()): string {
   if (current) return "This session";
-  const mins = Math.max(0, Math.round((now.getTime() - new Date(iso).getTime()) / 60000));
+  const at = iso ? new Date(iso) : null;
+  if (!at || Number.isNaN(at.getTime())) return "Unknown";
+  const mins = Math.max(0, Math.round((now.getTime() - at.getTime()) / 60000));
   if (mins < 2) return "Just now";
   if (mins < 60) return `${mins} minutes ago`;
   const hours = Math.round(mins / 60);
   if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
   const days = Math.round(hours / 24);
   if (days < 8) return `${days} day${days === 1 ? "" : "s"} ago`;
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(iso)).replace("Sept", "Sep");
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(at).replace("Sept", "Sep");
 }

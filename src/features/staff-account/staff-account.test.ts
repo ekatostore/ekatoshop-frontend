@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ALERTS, channelEnabled, defaultPrefs, isOn, setCell, visibleAlerts } from "./notification-prefs";
 import { anyGeolocated, placeOf, placeText } from "./location";
-import { describeDevice, fromApiSession, lastUsedLabel, sessionDevice } from "./ua";
+import { describeDevice, fromApiAccount, fromApiSession, lastUsedLabel, sessionDevice } from "./ua";
 
 describe("device labels", () => {
   it("describes browsers and the ops app", () => {
@@ -97,5 +97,29 @@ describe("my notification prefs", () => {
     expect(setCell(p, sec, "email", false)).toBe(p);
     expect(isOn(p, sec, "email")).toBe(true);
     expect(channelEnabled(p, "badge")).toBe(true);
+  });
+});
+
+describe("the full account payload (GET ops/me/account/)", () => {
+  it("maps its sessions like every other session list, so each has last_used", () => {
+    const account = fromApiAccount({
+      full_name: "Ama Owner",
+      email: "ama@ekatostore.co",
+      role: "Owner",
+      language: "en",
+      timezone: "Africa/Accra",
+      two_factor: { method: "none", active: false, backup_codes_remaining: 0, backup_codes_total: 10, required: false },
+      sessions: [
+        { id: "s1", ip: "41.66.200.12", user_agent: "Chrome", created_at: "2026-10-01T18:00:00Z", last_active_at: "2026-10-01T19:00:00Z", current: true },
+        { id: "s2", ip: "102.176.1.1", user_agent: "Safari", created_at: "2026-10-01T10:00:00Z", last_active_at: "2026-10-01T12:00:00Z", current: false },
+      ],
+    } as never);
+    expect(account.sessions.map((s) => s.last_used)).toEqual(["2026-10-01T19:00:00Z", "2026-10-01T12:00:00Z"]);
+  });
+
+  it("never crashes on a missing or bad date - it says Unknown", () => {
+    expect(lastUsedLabel(undefined, false)).toBe("Unknown");
+    expect(lastUsedLabel("not a date", false)).toBe("Unknown");
+    expect(lastUsedLabel(undefined, true)).toBe("This session");
   });
 });
