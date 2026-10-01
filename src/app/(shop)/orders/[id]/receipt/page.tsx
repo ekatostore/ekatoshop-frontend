@@ -1,9 +1,12 @@
 import { notFound } from "next/navigation";
 
+import { Callout } from "@/components/ui";
+
 import { fetchOrderX, fetchReceiptRaw } from "@/features/account/server";
 import { paidWith } from "@/features/checkout/checkout-flow";
 import { COMPANY } from "@/features/fulfilment/company";
 import { ReceiptButtons, ShareReceipt } from "@/features/orders/components/receipt-actions";
+import { PDF_PROBLEM_MESSAGE, pdfProblemFrom } from "@/features/orders/receipt-download";
 import { dateTime, shortDate } from "@/features/orders/order-view";
 import { normalizeReceipt, RECEIPT_TITLE, type Receipt } from "@/features/orders/receipt";
 import { dayMonth, deliveryLabel } from "@/features/shop/campaign-math";
@@ -17,8 +20,16 @@ const n2 = (v: string | number) => Number(v).toLocaleString("en-GH", { minimumFr
 const n0 = (v: string | number) => Number(v).toLocaleString("en-GH", { maximumFractionDigits: 2 });
 
 /** Receipt (design). Prints what the backend returns (A12), filling gaps from the order. Never computes tax. */
-export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ReceiptPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { id } = await params;
+  // Set by the PDF download route when there was no PDF to give (a known code only).
+  const pdfIssue = pdfProblemFrom((await searchParams).pdf);
   const [o, served, me] = await Promise.all([fetchOrderX(id), fetchReceiptRaw(id), getCustomerMe()]);
   if (!o) notFound();
 
@@ -110,6 +121,11 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         </footer>
       </article>
 
+      {pdfIssue ? (
+        <Callout tone={pdfIssue === "failed" ? "error" : "info"} className="mt-4">
+          {PDF_PROBLEM_MESSAGE[pdfIssue]}
+        </Callout>
+      ) : null}
       <ReceiptButtons orderId={o.id} pdfUrl={served ? `/orders/${o.id}/receipt/download` : null} email={served ? (me?.email ? { address: me.email, verified: me.email_verified !== false } : null) : undefined} />
     </div>
   );
