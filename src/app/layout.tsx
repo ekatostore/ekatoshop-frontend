@@ -1,0 +1,57 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+
+import { OverflowReporter } from "@/components/dev/overflow-reporter";
+import { Toaster } from "@/components/ui/toaster";
+import { env } from "@/env";
+import { ChallengeProvider } from "@/features/auth/turnstile";
+import { QueryProvider } from "@/providers/query-provider";
+import { ThemeProvider, themeInitScript } from "@/providers/theme-provider";
+import { DEFAULT_DESCRIPTION, isProductionSite, NOINDEX, SITE_LOCALE, SITE_NAME } from "@/lib/seo";
+import { palette } from "@/styles/tokens";
+
+import { fontVariables } from "./fonts";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  // Absolute URLs for icons and link previews (crawlers need them). The icons
+  // themselves are files: src/app/favicon.ico, icon.svg, apple-icon.png.
+  metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
+  applicationName: SITE_NAME,
+  title: { default: SITE_NAME, template: "%s · Ekatostore" },
+  description: DEFAULT_DESCRIPTION,
+  // Pages set their own canonical URL and preview (see src/lib/seo.ts); these are the fallbacks.
+  openGraph: { siteName: SITE_NAME, locale: SITE_LOCALE, type: "website" },
+  twitter: { card: "summary_large_image" },
+  // Only the live site is indexed - staging, previews and localhost never compete with it.
+  ...(isProductionSite() ? {} : { robots: NOINDEX }),
+};
+
+export const viewport: Viewport = {
+  themeColor: palette.ink,
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <html
+      lang="en-GH"
+      className={fontVariables}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <body className="min-h-dvh font-sans antialiased">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <ThemeProvider>
+          <QueryProvider>
+            <ChallengeProvider>{children}</ChallengeProvider>
+          </QueryProvider>
+        </ThemeProvider>
+        <Toaster />
+        {process.env.NODE_ENV === "development" ? <OverflowReporter /> : null}
+      </body>
+    </html>
+  );
+}

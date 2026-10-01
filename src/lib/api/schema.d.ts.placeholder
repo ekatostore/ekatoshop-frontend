@@ -1,0 +1,27 @@
+/**
+ * PERMISSIVE PLACEHOLDER — not the real API types.
+ *
+ *   bun run api:types     # regenerate from openapi/ekatostore.json (REQUIRED for
+ *   bun run api:sync      # pull the spec first, then regenerate
+ *
+ * This loose shape lets a fresh checkout compile, but every request/response is
+ * `unknown` — you get NO contract type-safety until you run `api:types`. If you
+ * just extracted the full zip over an existing project, run it now to restore
+ * your real, strict types (this file otherwise overwrites the generated one).
+ */
+type AnyOp = {
+  parameters: {
+    query?: Record<string, unknown>;
+    header?: Record<string, unknown>;
+    path?: Record<string, unknown>;
+    cookie?: Record<string, unknown>;
+  };
+  requestBody?: { content: { "application/json": unknown } };
+  responses: { 200: { content: { "application/json": unknown } } };
+};
+
+export type paths = {
+  [path: string]: { get: AnyOp; put: AnyOp; post: AnyOp; delete: AnyOp; patch: AnyOp };
+};
+export type components = { schemas: Record<string, unknown> };
+export type operations = Record<string, AnyOp>;

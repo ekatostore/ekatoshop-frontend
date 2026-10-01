@@ -1,0 +1,86 @@
+import { type NextRequest, NextResponse } from "next/server";
+
+import { SESSION_COOKIES } from "@/lib/auth/session";
+
+/**
+ * Next 16's successor to middleware.ts (re-exported by src/middleware.ts on 15).
+ *
+ * Two optimistic gates, keyed only on cookie presence (the authoritative check
+ * is the Django 401 in the data layer):
+ *   1. Signed-out → kept out of protected shells.
+ *   2. Signed-in  → kept OFF the auth screens. Typing /login (or /ops/login)
+ *      into the address bar when you already have a session bounces you back
+ *      into the app instead of showing a sign-in form.
+ */
+
+/** Ops console routes that need a staff cookie. */
+// Public staff pages (reachable signed out). confirm-email: opened from an email, often on another device.
+const STAFF_PROTECTED = /^\/ops(?!\/(login|forgot-password|reset|invite|session-expired|confirm-email))/;
+
+/** Customer routes that need a customer cookie. Browsing stays public. */
+const CUSTOMER_PROTECTED = /^\/(orders|account|saved|notifications|support|checkout|password-updated|requests)(\/|$)/;
+
+/** Staff auth-entry screens - pointless once you hold a staff session. */
+const STAFF_AUTH = /^\/ops\/(login|forgot-password|reset)(\/|$)/;
+
+/** Customer auth-entry screens - pointless once you hold a customer session. */
+const CUSTOMER_AUTH = /^\/(login|signup|verify|forgot-password|google)(\/|$)/;
+
+/** Referral codes from shared links (`?ref=AMA-2K4P`), remembered 30 days for sign-up (A15). */
+const REF_CODE = /^[A-Za-z0-9-]{3,32}$/;
+
+export function proxy(request: NextRequest): NextResponse {
+  const response = route(request);
+  const ref = request.nextUrl.searchParams.get("ref");
+  if (ref && REF_CODE.test(ref) && !request.cookies.get("eka_ref")) {
+    response.cookies.set("eka_ref", ref.toUpperCase(), { maxAge: 30 * 24 * 3600, path: "/", sameSite: "lax", httpOnly: true, secure: request.nextUrl.protocol === "https:" });
+  }
+  return response;
+}
+
+function route(request: NextRequest): NextResponse {
+  const { pathname, search } = request.nextUrl;
+  const hasStaff = request.cookies.has(SESSION_COOKIES.staff);
+  const hasCustomer = request.cookies.has(SESSION_COOKIES.customer);
+
+  // 2 ─ Already signed in → send auth screens back into the app.
+  if (hasStaff && STAFF_AUTH.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/ops";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+  if (hasCustomer && CUSTOMER_AUTH.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  // 1 ─ Signed out → keep out of protected shells.
+  if (STAFF_PROTECTED.test(pathname)) {
+    if (!hasStaff) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/ops/login";
+      url.search = `?next=${encodeURIComponent(pathname + search)}`;
+      return NextResponse.redirect(url);
+    }
+    // The ops console is never indexed, signed in or not.
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
+
+  if (CUSTOMER_PROTECTED.test(pathname) && !hasCustomer) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = `?next=${encodeURIComponent(pathname + search)}`;
+    return NextResponse.redirect(url);
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|svg|webp|avif)$).*)"],
+};
