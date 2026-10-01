@@ -38,3 +38,15 @@ describe("client IP forwarding", () => {
     expect(forwardedClientHeaders(h({}))).toEqual({});
   });
 });
+
+describe("behind Cloudflare (Render fronts *.onrender.com with it)", () => {
+  it("uses CF-Connecting-IP when the hop Render reports is a Cloudflare server", () => {
+    const h = new Headers({ "x-forwarded-for": "104.23.170.70", "cf-connecting-ip": "41.66.200.12" });
+    expect(clientIpFrom(h, 1)).toBe("41.66.200.12");
+  });
+
+  it("ignores CF-Connecting-IP when the request didn't come through Cloudflare", () => {
+    const h = new Headers({ "x-forwarded-for": "41.66.200.12", "cf-connecting-ip": "1.2.3.4" });
+    expect(clientIpFrom(h, 1)).toBe("41.66.200.12");
+  });
+});

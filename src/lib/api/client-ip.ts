@@ -9,6 +9,8 @@
  * Pure - no Next imports - so it's unit tested.
  */
 
+import { isCloudflareIp } from "./cloudflare-ips";
+
 export const FORWARDED_UA_HEADER = "x-forwarded-user-agent";
 
 const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
@@ -45,7 +47,15 @@ export function clientIpFrom(headers: Headers, trustedHops = 1): string | null {
     .filter(Boolean);
   if (chain.length > 0) {
     const entry = chain[Math.max(0, chain.length - Math.max(1, trustedHops))];
-    return entry ? normalizeIp(entry) : null;
+    const hop = entry ? normalizeIp(entry) : null;
+    // Through Cloudflare (Render fronts *.onrender.com with it), that hop is a
+    // Cloudflare server; the visitor is in CF-Connecting-IP. Believed only when
+    // the hop really is Cloudflare, so it can't be faked by sending the header.
+    if (isCloudflareIp(hop)) {
+      const cf = normalizeIp(headers.get("cf-connecting-ip") ?? "");
+      if (cf) return cf;
+    }
+    return hop;
   }
   const real = headers.get("x-real-ip");
   return real ? normalizeIp(real) : null;

@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { SESSION_COOKIES } from "@/lib/auth/session";
+import { canonicalRedirect } from "@/lib/canonical-host";
 
 /**
  * Next 16's successor to middleware.ts (re-exported by src/middleware.ts on 15).
@@ -40,6 +41,15 @@ export function proxy(request: NextRequest): NextResponse {
 
 function route(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
+
+  // 0 - Everyone on the real address: *.onrender.com -> https://ekatostore.co (same path).
+  const canonical = canonicalRedirect(
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+    pathname,
+    search,
+    process.env.NEXT_PUBLIC_APP_URL,
+  );
+  if (canonical) return NextResponse.redirect(canonical, 308);
   const hasStaff = request.cookies.has(SESSION_COOKIES.staff);
   const hasCustomer = request.cookies.has(SESSION_COOKIES.customer);
 
