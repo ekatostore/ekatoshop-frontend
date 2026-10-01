@@ -61,7 +61,11 @@ const when = (s: Step) => (s.date ? `${s.estimated ? "est. " : ""}${dayMonth(s.d
  * Vertical timeline (phone order, refund and journey designs). `accent` is the
  * colour of the step in progress: blue for shipping, amber for refunds.
  */
-export function VStepper({ steps, accent = "info", extra }: { steps: Step[]; accent?: "info" | "warn"; extra?: (step: Step) => ReactNode }) {
+/**
+ * `extras`: content shown under a step, keyed by step key. Ready-made nodes, not a
+ * function - this is a client component, and a server page can't pass it functions.
+ */
+export function VStepper({ steps, accent = "info", extras }: { steps: Step[]; accent?: "info" | "warn"; extras?: Partial<Record<string, ReactNode>> }) {
   const cur = accent === "info" ? { box: "bg-accent", ring: "ring-accent/20", text: "text-accent", line: "bg-accent" } : { box: "bg-signal-warn", ring: "ring-signal-warn/25", text: "text-callout-warn-fg", line: "bg-signal-warn" };
   return (
     <ol className="flex flex-col">
@@ -89,7 +93,7 @@ export function VStepper({ steps, accent = "info", extra }: { steps: Step[]; acc
                 <span className="sr-only"> ({s.state === "done" ? "done" : s.state === "current" ? "in progress" : s.state === "failed" ? "failed" : "not yet"})</span>
               </p>
               {s.detail || s.date ? <p className="text-caption text-secondary-text">{s.detail ?? when(s)}</p> : null}
-              {extra?.(s)}
+              {extras?.[s.key] ?? null}
             </div>
           </li>
         );

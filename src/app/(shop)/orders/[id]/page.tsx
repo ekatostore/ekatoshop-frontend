@@ -123,11 +123,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <VStepper
             steps={steps}
             accent="warn"
-            extra={(s) =>
-              s.key === "refund" && s.state === "current" && expected && failed ? (
-                <span className="mt-2 inline-block rounded-[6px] border border-callout-warn-border bg-callout-warn px-2.5 py-1 font-mono font-semibold text-caption text-callout-warn-fg">Expected by {expected}</span>
-              ) : null
-            }
+            extras={{
+              refund:
+                steps.some((s) => s.key === "refund" && s.state === "current") && expected && failed ? (
+                  <span className="mt-2 inline-block rounded-[6px] border border-callout-warn-border bg-callout-warn px-2.5 py-1 font-mono font-semibold text-caption text-callout-warn-fg">Expected by {expected}</span>
+                ) : null,
+            }}
           />
           {refund?.status === "failed" ? <InfoNote tone="bad" className="mt-3">We couldn’t send this refund. Our team is on it - ask us below if you’d like an update.</InfoNote> : null}
         </Panel>
@@ -208,11 +209,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <Panel className="lg:hidden" title="Status" action={shipCode ? <span className="font-mono text-caption text-muted">{shipCode}</span> : undefined} index={1}>
             <VStepper
               steps={steps}
-              extra={(s) =>
-                s.key === "shipped" && s.state === "current" ? (
+              extras={{
+                shipped: steps.some((s) => s.key === "shipped" && s.state === "current") ? (
                   <Link href={`/orders/${o.id}/tracking`} className="mt-2.5 inline-flex h-11 items-center rounded-btn border border-accent/30 bg-accent/5 px-5 font-bold text-accent text-body">View shipment tracking</Link>
-                ) : null
-              }
+                ) : null,
+              }}
             />
             {note ? <InfoNote className="mt-3">{note}</InfoNote> : null}
           </Panel>
