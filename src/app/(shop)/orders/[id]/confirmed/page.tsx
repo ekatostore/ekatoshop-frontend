@@ -96,6 +96,7 @@ export default async function ConfirmedPage({ params }: { params: Promise<{ id: 
               priceLabel={`GHS ${Number(order.unit_price_locked).toLocaleString("en-GH")}`}
               closesLabel={closesPhrase(campaign.deadline, new Date())}
               refCode={me?.referral_code}
+              campaignId={campaign.id}
               referral={referrals ? { joined: referrals.joined_count ?? referrals.referrals.length, credit: `₵ ${Math.round(Number(referrals.credit_earned)).toLocaleString("en-GH")}`, perReferral: config.referralCreditGhs ? `₵${config.referralCreditGhs}` : undefined } : undefined}
               trigger="button"
               className="mt-1 w-full"

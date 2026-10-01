@@ -38,6 +38,7 @@ export function ShareSheet({
   closesLabel,
   referral,
   refCode,
+  campaignId,
   trigger = "button",
   className,
 }: {
@@ -50,12 +51,39 @@ export function ShareSheet({
   referral?: { joined: number; credit: string; perReferral?: string };
   /** The sharer's referral code, added to every shared link. */
   refCode?: string | null;
+  /** For the flier (a PNG whose QR code carries the sharer's referral link). No id, no flier tile. */
+  campaignId?: string;
   /** `icon` for a round icon button beside Save, `button` for a full-width action. */
   trigger?: "icon" | "button";
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<"message" | "link" | null>(null);
+  const [flierBusy, setFlierBusy] = useState(false);
+  const flierUrl = campaignId
+    ? `/api/v1/shop/campaigns/${encodeURIComponent(campaignId)}/flier/${refCode ? `?ref=${encodeURIComponent(refCode)}` : ""}`
+    : null;
+
+  /** Phones: the system share sheet with the image attached (WhatsApp, status…). Elsewhere: open it to save or print. */
+  async function shareFlier() {
+    if (!flierUrl || flierBusy) return;
+    setFlierBusy(true);
+    try {
+      const res = await fetch(flierUrl);
+      if (res.ok) {
+        const file = new File([await res.blob()], "ekatostore-group-buy.png", { type: "image/png" });
+        if (navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], text: link });
+          return;
+        }
+      }
+      window.open(flierUrl, "_blank", "noopener");
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") window.open(flierUrl, "_blank", "noopener");
+    } finally {
+      setFlierBusy(false);
+    }
+  }
   const link = withRef(shareUrl, refCode);
   const message = [
     `I'm in a group buy for the ${title}`,
@@ -134,10 +162,12 @@ export function ShareSheet({
               <span className={cn(box, "bg-background-modal text-ink")}>{copied === "link" ? <Check className="eka-pop size-5 text-signal-good" aria-hidden /> : <Link2 className="size-5" aria-hidden />}</span>
               <span className="text-caption text-secondary-text">{copied === "link" ? "Copied" : "Copy link"}</span>
             </button>
-            <a href={`/api/v1/shop/campaigns/flier/?url=${encodeURIComponent(link)}`} target="_blank" rel="noreferrer" className={tile}>
-              <span className={cn(box, "bg-background-modal text-ink")}><FileText className="size-5" aria-hidden /></span>
-              <span className="text-caption text-secondary-text">Flier</span>
-            </a>
+            {flierUrl ? (
+              <button type="button" onClick={shareFlier} disabled={flierBusy} aria-busy={flierBusy} className={tile}>
+                <span className={cn(box, "bg-background-modal text-ink")}><FileText className="size-5" aria-hidden /></span>
+                <span className="text-caption text-secondary-text">{flierBusy ? "Preparing…" : "Flier"}</span>
+              </button>
+            ) : null}
           </div>
 
           {referral ? (

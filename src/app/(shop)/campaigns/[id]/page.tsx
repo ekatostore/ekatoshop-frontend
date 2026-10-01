@@ -218,7 +218,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
               className="aspect-[4/3] lg:aspect-[2.3/1]"
               overlay={
                 <HeroButtons>
-                  <ShareSheet title={title} shareUrl={shareUrl} unitsToGo={left} priceLabel={band ? ghs(band.price) : undefined} wasPriceLabel={saves && retail ? retail.toLocaleString("en-GH") : undefined} closesLabel={closesPhrase(c.deadline, now)} refCode={me?.referral_code} trigger="icon" />
+                  <ShareSheet title={title} shareUrl={shareUrl} unitsToGo={left} priceLabel={band ? ghs(band.price) : undefined} wasPriceLabel={saves && retail ? retail.toLocaleString("en-GH") : undefined} closesLabel={closesPhrase(c.deadline, now)} refCode={me?.referral_code} campaignId={c.id} trigger="icon" />
                   <SaveButton campaignId={c.id} initialSavedId={savedMap.get(c.id) ?? null} isAuthed={signedIn} nextPath={`/campaigns/${c.id}`} />
                 </HeroButtons>
               }
