@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 
 import { ghanaTime } from "@/features/shop/campaign-math";
 import { cn } from "@/lib/cn";
+import { autosize } from "@/lib/autosize";
 
 import { markTicketRead, sendMessage, signSupportUpload } from "../actions";
 import { useAttachments } from "../attachments";
@@ -38,6 +39,8 @@ export function Chat({ ticket, context, presence, serverNow }: { ticket: TicketD
   const since = useRef(Date.parse(serverNow));
   const lastCount = useRef(ticket.messages.length);
   const input = useRef<HTMLTextAreaElement>(null);
+  // Fit the box to its text on every change - typing, pasting, and back to one line after sending.
+  useLayoutEffect(() => autosize(input.current, 132), [draft]);
   const attach = useAttachments(signSupportUpload);
 
   const poll = useCallback(async () => {
@@ -206,11 +209,7 @@ export function Chat({ ticket, context, presence, serverNow }: { ticket: TicketD
               ref={input}
               rows={1}
               value={draft}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                e.target.style.height = "auto";
-                e.target.style.height = `${Math.min(e.target.scrollHeight, 132)}px`;
-              }}
+              onChange={(e) => setDraft(e.target.value)}
               onKeyDown={onKey}
               placeholder="Write a message…"
               maxLength={4000}

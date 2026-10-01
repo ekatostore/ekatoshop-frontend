@@ -1,37 +1,16 @@
 "use client";
 
-import {
-  ArrowDown,
-  ArrowUp,
-  CheckCircle2,
-  FileText,
-  Loader2,
-  Paperclip,
-  UserCheck,
-  X,
-} from "lucide-react";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
+import { ArrowDown, ArrowUp, CheckCircle2, FileText, Loader2, Paperclip, UserCheck, X } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 
 import { Button, Dialog, Pill, Textarea } from "@/components/ui";
 import { ghanaTime } from "@/features/shop/campaign-math";
-import {
-  mergeMessages,
-  normalizeMessage,
-  withDays,
-  type ChatAttachment,
-  type ChatMessage,
-} from "@/features/support/support-view";
+import { mergeMessages, normalizeMessage, withDays, type ChatAttachment, type ChatMessage } from "@/features/support/support-view";
 import { uploadFailureReason, uploadToCloudinary } from "@/features/uploads/cloudinary";
 import { signUpload } from "@/features/uploads/sign";
 import { cn } from "@/lib/cn";
+import { autosize } from "@/lib/autosize";
 
 import { assignThread, markThreadRead, resolveThread, staffReply } from "../actions";
 import type { ThreadStatus } from "../inbox";
@@ -43,17 +22,9 @@ const STATUS: Record<ThreadStatus, { label: string; tone: "info" | "warn" | "goo
 };
 const MAX_FILES = 5;
 const MAX_BYTES = 10 * 1024 * 1024;
-const newId = () =>
-  typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
-type Pending = {
-  key: string;
-  name: string;
-  state: "uploading" | "done" | "failed";
-  file?: ChatAttachment;
-};
+type Pending = { key: string; name: string; state: "uploading" | "done" | "failed"; file?: ChatAttachment };
 
 interface Props {
   threadId: string;
@@ -73,21 +44,14 @@ interface Props {
  * the right, grey chips for events, cards for action messages. Polls every 4s
  * while visible; replies are optimistic with a client_id.
  */
-export function StaffChat({
-  threadId,
-  subject,
-  initialStatus,
-  initialMessages,
-  assignee: initialAssignee,
-  meId,
-  refund,
-  canReply,
-  serverNow,
-}: Props) {
+export function StaffChat({ threadId, subject, initialStatus, initialMessages, assignee: initialAssignee, meId, refund, canReply, serverNow }: Props) {
   const [messages, setMessages] = useState(initialMessages);
   const [status, setStatus] = useState<ThreadStatus>(initialStatus);
   const [assignee, setAssignee] = useState(initialAssignee);
   const [draft, setDraft] = useState("");
+  const composer = useRef<HTMLTextAreaElement>(null);
+  // Fit the reply box to its text on every change - including back to one line after sending.
+  useLayoutEffect(() => autosize(composer.current, 160), [draft]);
   const [files, setFiles] = useState<Pending[]>([]);
   const [unseen, setUnseen] = useState(0);
   const [cardOpen, setCardOpen] = useState(false);
@@ -100,27 +64,12 @@ export function StaffChat({
 
   const poll = useCallback(async () => {
     try {
-      const r = await fetch(`/api/v1/engagement/support/${encodeURIComponent(threadId)}/`, {
-        cache: "no-store",
-        headers: { Accept: "application/json", "x-passive-request": "1" },
-      });
+      const r = await fetch(`/api/v1/engagement/support/${encodeURIComponent(threadId)}/`, { cache: "no-store", headers: { Accept: "application/json", "x-passive-request": "1" } });
       if (!r.ok) return;
-      const d = (await r.json()) as {
-        status?: ThreadStatus;
-        messages?: Array<Parameters<typeof normalizeMessage>[0]>;
-        assigned_to?: { id: string; name?: string | null; full_name?: string | null } | null;
-      };
+      const d = (await r.json()) as { status?: ThreadStatus; messages?: Array<Parameters<typeof normalizeMessage>[0]>; assigned_to?: { id: string; name?: string | null; full_name?: string | null } | null };
       setMessages((cur) => mergeMessages(cur, (d.messages ?? []).map(normalizeMessage)));
       if (d.status) setStatus(d.status);
-      if (d.assigned_to !== undefined)
-        setAssignee(
-          d.assigned_to
-            ? {
-                id: d.assigned_to.id,
-                name: d.assigned_to.name ?? d.assigned_to.full_name ?? "Someone",
-              }
-            : null,
-        );
+      if (d.assigned_to !== undefined) setAssignee(d.assigned_to ? { id: d.assigned_to.id, name: d.assigned_to.name ?? d.assigned_to.full_name ?? "Someone" } : null);
     } catch {
       /* offline - next tick */
     }
@@ -131,8 +80,7 @@ export function StaffChat({
     let timer = 0;
     const tick = async () => {
       if (document.visibilityState === "visible") await poll();
-      if (!stop)
-        timer = window.setTimeout(tick, document.visibilityState === "visible" ? 4000 : 30000);
+      if (!stop) timer = window.setTimeout(tick, document.visibilityState === "visible" ? 4000 : 30000);
     };
     timer = window.setTimeout(tick, 4000);
     const onVisible = () => document.visibilityState === "visible" && void poll();
@@ -159,19 +107,10 @@ export function StaffChat({
     const el = scroller.current;
     if (el && (atBottom.current || mine)) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
     else setUnseen((n) => n + added);
-    if (last?.author_type === "customer" && document.visibilityState === "visible")
-      void markThreadRead(threadId);
+    if (last?.author_type === "customer" && document.visibilityState === "visible") void markThreadRead(threadId);
   }, [messages, threadId]);
 
-  async function send(
-    input: {
-      body: string;
-      kind?: "text" | "action";
-      action?: ChatMessage["action"];
-      attachments?: ChatAttachment[];
-    },
-    clientId = newId(),
-  ) {
+  async function send(input: { body: string; kind?: "text" | "action"; action?: ChatMessage["action"]; attachments?: ChatAttachment[] }, clientId = newId()) {
     const temp: ChatMessage = {
       id: `tmp-${clientId}`,
       kind: input.kind ?? "text",
@@ -184,17 +123,9 @@ export function StaffChat({
       pending: true,
     };
     setMessages((m) => [...m.filter((x) => x.client_id !== clientId), temp]);
-    const r = await staffReply(threadId, {
-      body: input.body,
-      kind: input.kind,
-      action: input.action ?? undefined,
-      attachments: input.attachments,
-      clientId,
-    });
+    const r = await staffReply(threadId, { body: input.body, kind: input.kind, action: input.action ?? undefined, attachments: input.attachments, clientId });
     if (!r.ok) {
-      setMessages((m) =>
-        m.map((x) => (x.client_id === clientId ? { ...x, pending: false, failed: true } : x)),
-      );
+      setMessages((m) => m.map((x) => (x.client_id === clientId ? { ...x, pending: false, failed: true } : x)));
       toast.error(r.error.detail);
       return false;
     }
@@ -204,12 +135,9 @@ export function StaffChat({
   }
 
   function submit() {
-    const ready = files
-      .filter((f) => f.state === "done" && f.file)
-      .map((f) => f.file as ChatAttachment);
+    const ready = files.filter((f) => f.state === "done" && f.file).map((f) => f.file as ChatAttachment);
     if (!draft.trim() && !ready.length) return;
-    if (files.some((f) => f.state === "uploading"))
-      return toast.message("Wait for the attachments to finish uploading.");
+    if (files.some((f) => f.state === "uploading")) return toast.message("Wait for the attachments to finish uploading.");
     void send({ body: draft.trim(), attachments: ready });
     setDraft("");
     setFiles([]);
@@ -239,26 +167,12 @@ export function StaffChat({
       const sig = await signUpload("misc");
       if (!sig.ok) {
         setFiles((f) => f.map((x) => (x.key === key ? { ...x, state: "failed" } : x)));
-        toast.error(
-          sig.error.code === "storage_unconfigured"
-            ? "File uploads aren’t set up on this server yet."
-            : sig.error.detail,
-        );
+        toast.error(sig.error.code === "storage_unconfigured" ? "File uploads aren’t set up on this server yet." : sig.error.detail);
         continue;
       }
       try {
         const url = await uploadToCloudinary(file, sig.data);
-        setFiles((f) =>
-          f.map((x) =>
-            x.key === key
-              ? {
-                  ...x,
-                  state: "done",
-                  file: { url, name: file.name, content_type: file.type, size: file.size },
-                }
-              : x,
-          ),
-        );
+        setFiles((f) => f.map((x) => (x.key === key ? { ...x, state: "done", file: { url, name: file.name, content_type: file.type, size: file.size } } : x)));
       } catch (e) {
         setFiles((f) => f.map((x) => (x.key === key ? { ...x, state: "failed" } : x)));
         toast.error(`${file.name} didn’t upload. ${uploadFailureReason(e)}`);
@@ -269,14 +183,12 @@ export function StaffChat({
 
   const items = withDays(messages, new Date(serverNow));
   const pill = STATUS[status];
-  const amount = refund?.amount
-    ? `₵${Number(refund.amount).toLocaleString("en-GH")}`
-    : "your refund";
+  const amount = refund?.amount ? `₵${Number(refund.amount).toLocaleString("en-GH")}` : "your refund";
 
   return (
-    <div className="flex h-[calc(100dvh-11rem)] min-h-112 flex-col overflow-hidden rounded-card border border-border-card bg-surface">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border-hairline px-4 py-3">
-        <h2 className="min-w-0 flex-1 truncate text-body-lg font-bold text-ink">{subject}</h2>
+    <div className="flex h-[calc(100dvh-11rem)] min-h-[28rem] flex-col overflow-hidden rounded-card border border-border-card bg-surface">
+      <div className="flex flex-wrap items-center gap-2 border-border-hairline border-b px-4 py-3">
+        <h2 className="min-w-0 flex-1 truncate font-bold text-body-lg text-ink">{subject}</h2>
         <Pill tone={pill.tone}>{pill.label}</Pill>
         {assignee !== undefined ? (
           <Button
@@ -293,11 +205,7 @@ export function StaffChat({
             }}
           >
             <UserCheck className="size-4" aria-hidden />
-            {assignee?.id === meId
-              ? "Unassign me"
-              : assignee
-                ? `Take over from ${assignee.name}`
-                : "Assign to me"}
+            {assignee?.id === meId ? "Unassign me" : assignee ? `Take over from ${assignee.name}` : "Assign to me"}
           </Button>
         ) : null}
         {canReply ? (
@@ -345,21 +253,8 @@ export function StaffChat({
               <StaffBubble
                 key={it.key}
                 m={it.m}
-                fresh={
-                  it.m.pending === true ||
-                  (it.m.author_type !== "staff" && Date.parse(it.m.created_at) > since.current)
-                }
-                onRetry={() =>
-                  void send(
-                    {
-                      body: it.m.body,
-                      kind: it.m.kind === "action" ? "action" : "text",
-                      action: it.m.action,
-                      attachments: it.m.attachments,
-                    },
-                    it.m.client_id ?? undefined,
-                  )
-                }
+                fresh={it.m.pending === true || (it.m.author_type !== "staff" && Date.parse(it.m.created_at) > since.current)}
+                onRetry={() => void send({ body: it.m.body, kind: it.m.kind === "action" ? "action" : "text", action: it.m.action, attachments: it.m.attachments }, it.m.client_id ?? undefined)}
               />
             ),
           )}
@@ -371,13 +266,10 @@ export function StaffChat({
           <button
             type="button"
             onClick={() => {
-              scroller.current?.scrollTo({
-                top: scroller.current.scrollHeight,
-                behavior: "smooth",
-              });
+              scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
               setUnseen(0);
             }}
-            className="eka-pop pointer-events-auto absolute -top-12 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-nav px-3.5 py-2 text-body font-semibold text-on-solid shadow-modal"
+            className="eka-pop pointer-events-auto absolute -top-12 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-nav px-3.5 py-2 font-semibold text-body text-on-solid shadow-modal"
           >
             <ArrowDown className="size-4" aria-hidden /> {unseen} new
           </button>
@@ -390,32 +282,15 @@ export function StaffChat({
             e.preventDefault();
             submit();
           }}
-          className="border-t border-border-hairline px-3 py-3"
+          className="border-border-hairline border-t px-3 py-3"
         >
           {files.length ? (
             <ul className="mb-2 flex flex-wrap gap-1.5">
               {files.map((f) => (
-                <li
-                  key={f.key}
-                  className={cn(
-                    "eka-pop inline-flex max-w-56 items-center gap-1.5 rounded-full border px-2.5 py-1 text-caption",
-                    f.state === "failed"
-                      ? "border-danger/40 text-danger"
-                      : "border-border text-ink",
-                  )}
-                >
-                  {f.state === "uploading" ? (
-                    <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                  ) : (
-                    <FileText className="size-3.5" aria-hidden />
-                  )}
+                <li key={f.key} className={cn("eka-pop inline-flex max-w-[14rem] items-center gap-1.5 rounded-full border px-2.5 py-1 text-caption", f.state === "failed" ? "border-danger/40 text-danger" : "border-border text-ink")}>
+                  {f.state === "uploading" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <FileText className="size-3.5" aria-hidden />}
                   <span className="truncate">{f.name}</span>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${f.name}`}
-                    onClick={() => setFiles((x) => x.filter((y) => y.key !== f.key))}
-                    className="text-muted hover:text-ink"
-                  >
+                  <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles((x) => x.filter((y) => y.key !== f.key))} className="text-muted hover:text-ink">
                     <X className="size-3.5" aria-hidden />
                   </button>
                 </li>
@@ -423,59 +298,30 @@ export function StaffChat({
             </ul>
           ) : null}
           <div className="flex items-end gap-2">
-            <input
-              ref={fileInput}
-              type="file"
-              multiple
-              accept="image/*,application/pdf"
-              className="sr-only"
-              onChange={(e) => void addFiles(e.target.files)}
-              tabIndex={-1}
-              aria-hidden
-            />
-            <button
-              type="button"
-              onClick={() => fileInput.current?.click()}
-              disabled={files.length >= MAX_FILES}
-              aria-label="Attach files"
-              className="grid size-10 shrink-0 place-items-center rounded-full text-secondary-text transition-colors hover:bg-background-modal hover:text-ink disabled:opacity-40"
-            >
+            <input ref={fileInput} type="file" multiple accept="image/*,application/pdf" className="sr-only" onChange={(e) => void addFiles(e.target.files)} tabIndex={-1} aria-hidden />
+            <button type="button" onClick={() => fileInput.current?.click()} disabled={files.length >= MAX_FILES} aria-label="Attach files" className="grid size-10 shrink-0 place-items-center rounded-full text-secondary-text transition-colors hover:bg-background-modal hover:text-ink disabled:opacity-40">
               <Paperclip className="size-4" aria-hidden />
             </button>
             <label className="min-w-0 flex-1">
               <span className="sr-only">Reply</span>
               <Textarea
+                ref={composer}
                 rows={1}
                 value={draft}
-                onChange={(e) => {
-                  setDraft(e.target.value);
-                  e.target.style.height = "auto";
-                  e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
-                }}
+                onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={onKey}
                 maxLength={4000}
-                placeholder={
-                  status === "resolved"
-                    ? "Reply to reopen…"
-                    : "Reply to the customer…  (Enter to send, Shift+Enter for a new line)"
-                }
+                placeholder={status === "resolved" ? "Reply to reopen…" : "Reply to the customer…  (Enter to send, Shift+Enter for a new line)"}
                 className="max-h-40 min-h-10 resize-none"
               />
             </label>
-            <button
-              type="submit"
-              disabled={!draft.trim() && !files.some((f) => f.state === "done")}
-              aria-label="Send reply"
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-nav text-on-solid transition-[transform,opacity] duration-150 active:scale-90 disabled:opacity-40"
-            >
+            <button type="submit" disabled={!draft.trim() && !files.some((f) => f.state === "done")} aria-label="Send reply" className="grid size-10 shrink-0 place-items-center rounded-full bg-nav text-on-solid transition-[transform,opacity] duration-150 active:scale-90 disabled:opacity-40">
               <ArrowUp className="size-4" aria-hidden />
             </button>
           </div>
         </form>
       ) : (
-        <p className="border-t border-border-hairline px-4 py-3 text-caption text-secondary-text">
-          You can read this conversation. Replying needs Messaging: create.
-        </p>
+        <p className="border-border-hairline border-t px-4 py-3 text-caption text-secondary-text">You can read this conversation. Replying needs Messaging: create.</p>
       )}
 
       <ActionCardDialog
@@ -492,66 +338,24 @@ export function StaffChat({
   );
 }
 
-function StaffBubble({
-  m,
-  fresh,
-  onRetry,
-}: {
-  m: ChatMessage;
-  fresh: boolean;
-  onRetry: () => void;
-}) {
+function StaffBubble({ m, fresh, onRetry }: { m: ChatMessage; fresh: boolean; onRetry: () => void }) {
   if (m.kind === "event") {
-    return (
-      <li
-        className={cn(
-          "mx-auto max-w-[80%] rounded-full bg-background-modal px-3.5 py-1.5 text-center text-caption text-secondary-text",
-          fresh && "eka-pop",
-        )}
-      >
-        {m.body}
-      </li>
-    );
+    return <li className={cn("mx-auto max-w-[80%] rounded-full bg-background-modal px-3.5 py-1.5 text-center text-caption text-secondary-text", fresh && "eka-pop")}>{m.body}</li>;
   }
   const staff = m.author_type === "staff";
   const time = m.failed ? null : m.pending ? "Sending…" : ghanaTime(m.created_at);
   return (
-    <li
-      className={cn(
-        "flex max-w-[78%] flex-col gap-1",
-        staff ? "ml-auto items-end" : "mr-auto items-start",
-        fresh && "eka-bubble",
-        staff ? "origin-bottom-right" : "origin-bottom-left",
-        m.pending && "opacity-80",
-      )}
-    >
+    <li className={cn("flex max-w-[78%] flex-col gap-1", staff ? "ml-auto items-end" : "mr-auto items-start", fresh && "eka-bubble", staff ? "origin-bottom-right" : "origin-bottom-left", m.pending && "opacity-80")}>
       {m.kind === "action" && m.action ? (
         <div className="w-72 max-w-full rounded-card border border-accent/30 bg-surface p-4">
-          <p className="font-mono text-caption tracking-[0.08em] text-accent uppercase">
-            Action card
-          </p>
-          <p className="mt-1 text-body-lg font-bold text-ink">{m.action.title}</p>
-          {m.action.body ? (
-            <p className="mt-1 text-body text-secondary-text">{m.action.body}</p>
-          ) : null}
-          <span className="mt-3 flex h-10 items-center justify-center rounded-btn bg-accent text-body font-bold text-accent-foreground">
-            {m.action.cta}
-          </span>
+          <p className="font-mono text-caption text-accent uppercase tracking-[0.08em]">Action card</p>
+          <p className="mt-1 font-bold text-body-lg text-ink">{m.action.title}</p>
+          {m.action.body ? <p className="mt-1 text-body text-secondary-text">{m.action.body}</p> : null}
+          <span className="mt-3 flex h-10 items-center justify-center rounded-btn bg-accent font-bold text-body text-accent-foreground">{m.action.cta}</span>
         </div>
       ) : m.body ? (
-        <div
-          className={cn(
-            "rounded-card px-3.5 py-2.5 text-body-lg wrap-break-word whitespace-pre-wrap",
-            staff
-              ? "rounded-br-md bg-nav text-on-solid"
-              : "rounded-bl-md border border-border-card bg-surface text-ink",
-          )}
-        >
-          {!staff && m.author_name ? (
-            <span className="mb-0.5 block text-caption font-semibold text-secondary-text">
-              {m.author_name}
-            </span>
-          ) : null}
+        <div className={cn("whitespace-pre-wrap break-words rounded-card px-3.5 py-2.5 text-body-lg", staff ? "rounded-br-md bg-nav text-on-solid" : "rounded-bl-md border border-border-card bg-surface text-ink")}>
+          {!staff && m.author_name ? <span className="mb-0.5 block font-semibold text-caption text-secondary-text">{m.author_name}</span> : null}
           {m.body}
         </div>
       ) : null}
@@ -559,19 +363,10 @@ function StaffBubble({
         <ul className={cn("flex flex-wrap gap-1.5", staff && "justify-end")}>
           {m.attachments.map((a) => (
             <li key={a.url}>
-              <a
-                href={a.url}
-                target="_blank"
-                rel="noreferrer"
-                className="group block overflow-hidden rounded-box border border-border-card bg-surface"
-              >
+              <a href={a.url} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-box border border-border-card bg-surface">
                 {a.content_type.startsWith("image/") ? (
                   // eslint-disable-next-line @next/next/no-img-element -- Cloudinary URL
-                  <img
-                    src={a.url}
-                    alt={a.name}
-                    className="h-24 w-32 object-cover transition-transform duration-200 group-hover:scale-[1.03]"
-                  />
+                  <img src={a.url} alt={a.name} className="h-24 w-32 object-cover transition-transform duration-200 group-hover:scale-[1.03]" />
                 ) : (
                   <span className="flex items-center gap-1.5 px-3 py-2 text-caption text-ink">
                     <FileText className="size-4" aria-hidden /> {a.name}
@@ -583,11 +378,7 @@ function StaffBubble({
         </ul>
       ) : null}
       {m.failed ? (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="text-caption font-semibold text-danger underline underline-offset-2"
-        >
+        <button type="button" onClick={onRetry} className="font-semibold text-caption text-danger underline underline-offset-2">
           Not sent · Retry
         </button>
       ) : (
@@ -606,42 +397,14 @@ const PRESETS = (refund: Props["refund"], amount: string) => [
         {
           key: "destination",
           label: "Update your payout number",
-          card: {
-            type: "update_refund_destination",
-            refund_id: refund.id,
-            title: "Update your payout number",
-            body: `Confirm a MoMo number we can send ${amount} to. We’ll check the name and retry.`,
-            cta: "Open secure form",
-          },
+          card: { type: "update_refund_destination", refund_id: refund.id, title: "Update your payout number", body: `Confirm a MoMo number we can send ${amount} to. We’ll check the name and retry.`, cta: "Open secure form" },
         },
       ]
     : []),
-  {
-    key: "refunds",
-    label: "See your refunds",
-    card: {
-      type: "view_refunds",
-      refund_id: null,
-      title: "Check your refunds",
-      body: "See where each refund is and what’s needed.",
-      cta: "View refunds",
-    },
-  },
+  { key: "refunds", label: "See your refunds", card: { type: "view_refunds", refund_id: null, title: "Check your refunds", body: "See where each refund is and what’s needed.", cta: "View refunds" } },
 ];
 
-function ActionCardDialog({
-  open,
-  onClose,
-  refund,
-  amount,
-  onSend,
-}: {
-  open: boolean;
-  onClose: () => void;
-  refund: Props["refund"];
-  amount: string;
-  onSend: (card: NonNullable<ChatMessage["action"]>) => Promise<void>;
-}) {
+function ActionCardDialog({ open, onClose, refund, amount, onSend }: { open: boolean; onClose: () => void; refund: Props["refund"]; amount: string; onSend: (card: NonNullable<ChatMessage["action"]>) => Promise<void> }) {
   const presets = PRESETS(refund, amount);
   const [key, setKey] = useState(presets[0]?.key ?? "refunds");
   const preset = presets.find((p) => p.key === key) ?? presets[0];
@@ -676,34 +439,15 @@ function ActionCardDialog({
       <div className="flex flex-col gap-3">
         <div role="radiogroup" className="flex flex-col gap-2">
           {presets.map((p) => (
-            <button
-              key={p.key}
-              type="button"
-              role="radio"
-              aria-checked={key === p.key}
-              onClick={() => setKey(p.key)}
-              className={cn(
-                "rounded-box border px-3 py-2.5 text-left text-body transition-colors",
-                key === p.key
-                  ? "border-accent bg-accent/5 text-ink"
-                  : "border-border text-secondary-text hover:bg-background-modal",
-              )}
-            >
+            <button key={p.key} type="button" role="radio" aria-checked={key === p.key} onClick={() => setKey(p.key)} className={cn("rounded-box border px-3 py-2.5 text-left text-body transition-colors", key === p.key ? "border-accent bg-accent/5 text-ink" : "border-border text-secondary-text hover:bg-background-modal")}>
               <span className="font-semibold text-ink">{p.label}</span>
-              {p.key === "destination" && refund?.code ? (
-                <span className="ml-2 font-mono text-caption">{refund.code}</span>
-              ) : null}
+              {p.key === "destination" && refund?.code ? <span className="ml-2 font-mono text-caption">{refund.code}</span> : null}
             </button>
           ))}
         </div>
         <label className="flex flex-col gap-1.5">
-          <span className="text-caption font-medium text-secondary-text">Message on the card</span>
-          <Textarea
-            rows={3}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            maxLength={300}
-          />
+          <span className="font-medium text-caption text-secondary-text">Message on the card</span>
+          <Textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} maxLength={300} />
         </label>
         <p className="text-caption text-secondary-text">
           Button: <span className="font-semibold text-ink">{preset.card.cta}</span>
