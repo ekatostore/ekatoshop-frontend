@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: ekatostore-web
+    runtime: node
+    plan: starter
+    region: frankfurt
+    buildCommand: bun install --frozen-lockfile && bun run build
+    startCommand: bun run start
+    healthCheckPath: /api/health
+    envVars:
+      # The backend's PRIVATE address: ekatostore-api -> Connect -> Internal,
+      # e.g. http://ekatostore-api-ab1c:10000. Private = real buyer IPs reach the backend.
+      - key: API_BASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_APP_URL
+        value: https://ekatostore.co
+      # Render's proxy is the one hop in front of Next (keep ekatostore.co's DNS
+      # "DNS only" if it's on Cloudflare - a Cloudflare proxy would add a second hop).
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: NEXT_PUBLIC_GEOIP_ATTRIBUTION
+        value: dbip
+      - key: NEXT_PUBLIC_PAY_WITH_TRANSFER
+        value: "off"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # Optional fallbacks (the backend's settings normally provide these). They're
+      # built into the pages, so a change needs a redeploy.
+      - key: NEXT_PUBLIC_TURNSTILE_SITE_KEY
+        sync: false
+      - key: NEXT_PUBLIC_SUPPORT_WHATSAPP
+        sync: false
+      - key: NEXT_PUBLIC_SUPPORT_EMAIL
+        sync: false
