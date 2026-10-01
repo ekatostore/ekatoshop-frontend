@@ -13,7 +13,7 @@ import { clientForwardHeaders } from "./forward";
 import type { paths } from "./schema";
 
 /**
- * Server-side API client. Runs in RSC, route handlers and Server Actions - 
+ * Server-side API client. Runs in RSC, route handlers and Server Actions -
  * the only place that talks to Django directly.
  *
  *   const api = await serverApi("customer");
@@ -94,6 +94,9 @@ export async function unwrap<T>(
     // Next's own control signals (dynamic rendering, redirect, notFound) are
     // thrown through here when the session cookie is read - let them through.
     unstable_rethrow(cause);
+    // Server-side only: the real reason (DNS, refused, bad TLS, a non-JSON reply)
+    // lands in the hosting logs; the visitor still sees the friendly message.
+    console.error("[api] request to the backend failed:", cause);
     throw toApiError(cause);
   }
 

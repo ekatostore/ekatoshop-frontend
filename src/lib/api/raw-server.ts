@@ -73,7 +73,7 @@ export async function rawServerCall<T>(
       cache: "no-store",
       headers: {
         Accept: "application/json",
-      ...forwarded,
+        ...forwarded,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(rest.body ? { "Content-Type": "application/json" } : {}),
         ...rest.headers,
@@ -83,6 +83,7 @@ export async function rawServerCall<T>(
     // Next's own control signals (dynamic rendering, redirect, notFound) are
     // thrown through here when the session cookie is read - let them through.
     unstable_rethrow(cause);
+    console.error("[api] request to the backend failed:", cause);
     throw toApiError(cause);
   }
 
