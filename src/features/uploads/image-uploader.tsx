@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { Callout, Spinner } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
-import { uploadToCloudinary } from "./cloudinary";
+import { uploadFailureReason, uploadToCloudinary } from "./cloudinary";
 import { signUpload } from "./sign";
 import type { UploadFolder } from "./types";
 
@@ -64,8 +64,8 @@ export function ImageUploader({
       }
       const url = await uploadToCloudinary(file, signed.data);
       await onUploaded(url);
-    } catch {
-      setError("Upload failed. Please try again.");
+    } catch (e) {
+      setError(`The image didn’t upload. ${uploadFailureReason(e)}`);
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -91,8 +91,10 @@ export function ImageUploader({
           }}
           disabled={busy || disabled}
           className={cn(
-            "grid aspect-[3/2] w-full place-items-center rounded-box border border-dashed px-2 text-center text-caption text-secondary-text transition-colors duration-150",
-            dragging ? "border-accent bg-callout-info text-accent" : "border-border hover:border-muted hover:text-ink",
+            "grid aspect-3/2 w-full place-items-center rounded-box border border-dashed px-2 text-center text-caption text-secondary-text transition-colors duration-150",
+            dragging
+              ? "border-accent bg-callout-info text-accent"
+              : "border-border hover:border-muted hover:text-ink",
             "disabled:opacity-60",
           )}
         >
@@ -120,7 +122,7 @@ export function ImageUploader({
         onClick={() => inputRef.current?.click()}
         disabled={busy || disabled}
         className={cn(
-          "flex items-center justify-center gap-2 rounded-box border border-border border-dashed px-4 py-3 text-body text-secondary-text",
+          "flex items-center justify-center gap-2 rounded-box border border-dashed border-border px-4 py-3 text-body text-secondary-text",
           "hover:border-muted hover:text-ink disabled:opacity-60",
         )}
       >

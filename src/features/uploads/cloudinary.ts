@@ -1,5 +1,32 @@
 import type { UploadSignature } from "./types";
 
+/** Cloudinary answered but refused the upload (status + its own reason). */
+export class UploadError extends Error {
+  constructor(
+    readonly status: number,
+    readonly serviceMessage: string,
+  ) {
+    super(`Cloudinary upload failed (${status})${serviceMessage ? `: ${serviceMessage}` : ""}`);
+    this.name = "UploadError";
+  }
+}
+
+/**
+ * Why an upload failed, as a sentence to show after "The photo didn't upload."
+ * Only a failure with no answer at all is blamed on the connection.
+ */
+export function uploadFailureReason(error: unknown): string {
+  if (error instanceof UploadError) {
+    if (error.status === 401 || error.status === 403) {
+      return "Photo uploads aren’t working right now. Please try again later or contact support.";
+    }
+    if (error.status === 400 || error.status === 413 || error.status === 415)
+      return "Try a JPG, PNG or WebP photo.";
+    return "Please try again in a moment.";
+  }
+  return "Check your connection and try again.";
+}
+
 /**
  * POST the file straight to Cloudinary with the signed params. Every field the
  * sign endpoint returned (except the endpoint URL and cloud name) is forwarded
@@ -17,7 +44,15 @@ export async function uploadToCloudinary(file: File, signed: UploadSignature): P
 
   const res = await fetch(signed.upload_url, { method: "POST", body: form });
   if (!res.ok) {
-    throw new Error(`Cloudinary upload failed (${res.status})`);
+    let reason = "";
+    try {
+      reason = ((await res.json()) as { error?: { message?: string } }).error?.message ?? "";
+    } catch {
+      // not JSON - keep the status alone
+    }
+    // The visitor gets a plain message; the real reason goes to the console for us.
+    console.error(`[upload] Cloudinary refused the upload (${res.status}): ${reason}`);
+    throw new UploadError(res.status, reason);
   }
   const json = (await res.json()) as { secure_url?: string };
   if (!json.secure_url) throw new Error("Cloudinary returned no URL");

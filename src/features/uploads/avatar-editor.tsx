@@ -6,7 +6,7 @@ import { useRef, useState, useTransition } from "react";
 import { Avatar, Button } from "@/components/ui";
 import type { ActionResult } from "@/features/auth/types";
 
-import { uploadToCloudinary } from "./cloudinary";
+import { uploadFailureReason, uploadToCloudinary } from "./cloudinary";
 import type { UploadSignature } from "./types";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
@@ -47,15 +47,19 @@ export function AvatarEditor({
       try {
         const signed = await sign();
         if (!signed.ok) {
-          setError(signed.error.code === "storage_unconfigured" ? "Photo uploads aren’t set up yet." : signed.error.detail);
+          setError(
+            signed.error.code === "storage_unconfigured"
+              ? "Photo uploads aren’t set up yet."
+              : signed.error.detail,
+          );
           return;
         }
         const uploaded = await uploadToCloudinary(file, signed.data);
         const err = await save(uploaded);
         if (err) return setError(err);
         router.refresh();
-      } catch {
-        setError("The photo didn’t upload. Check your connection and try again.");
+      } catch (e) {
+        setError(`The photo didn’t upload. ${uploadFailureReason(e)}`);
       } finally {
         setBusy(null);
         if (input.current) input.current.value = "";
@@ -80,16 +84,33 @@ export function AvatarEditor({
       <div className="flex min-w-0 flex-col gap-2">
         <p className="text-body text-secondary-text">{hint}</p>
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" intent="ghost" size="desktop" loading={pending && busy === "upload"} disabled={pending} onClick={() => input.current?.click()}>
+          <Button
+            type="button"
+            intent="ghost"
+            size="desktop"
+            loading={pending && busy === "upload"}
+            disabled={pending}
+            onClick={() => input.current?.click()}
+          >
             {url ? "Change photo" : "Upload photo"}
           </Button>
           {url ? (
-            <Button type="button" intent="link" disabled={pending} onClick={remove} className="text-danger">
+            <Button
+              type="button"
+              intent="link"
+              disabled={pending}
+              onClick={remove}
+              className="text-danger"
+            >
               {pending && busy === "remove" ? "Removing…" : "Remove photo"}
             </Button>
           ) : null}
         </div>
-        {error ? <p className="text-caption text-danger" role="alert">{error}</p> : null}
+        {error ? (
+          <p className="text-caption text-danger" role="alert">
+            {error}
+          </p>
+        ) : null}
         <input
           ref={input}
           type="file"

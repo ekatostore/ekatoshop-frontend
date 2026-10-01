@@ -6,7 +6,11 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button, Callout, Dialog, Field, Input, Select } from "@/components/ui";
-import { uploadToCloudinary } from "@/features/uploads/cloudinary";
+import {
+  UploadError,
+  uploadFailureReason,
+  uploadToCloudinary,
+} from "@/features/uploads/cloudinary";
 import { signUpload } from "@/features/uploads/sign";
 
 import { advancePOStage, recordSupplierPayment } from "../actions";
@@ -15,7 +19,8 @@ import type { PurchaseOrder, SupplierPaymentKind, SupplierPaymentMethod } from "
 const METHODS = ["Bank wire · Stanbic", "Bank wire · GCB", "Bank wire · Ecobank", "Alipay / agent"];
 
 /** The API takes a method code; the bank name in the label is for staff only. */
-const methodCode = (label: string): SupplierPaymentMethod => (/alipay/i.test(label) ? "alipay" : /wire/i.test(label) ? "bank_wire" : "other");
+const methodCode = (label: string): SupplierPaymentMethod =>
+  /alipay/i.test(label) ? "alipay" : /wire/i.test(label) ? "bank_wire" : "other";
 
 /** Share of a decimal-string total, rounded to whole units, as a plain string. */
 function share(total: string | null, pct: number): string {
@@ -45,7 +50,8 @@ export function ConfirmDepositDialog({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const pct = kind === "deposit" ? Number(po.deposit_pct ?? 30) : 100 - Number(po.deposit_pct ?? 30);
+  const pct =
+    kind === "deposit" ? Number(po.deposit_pct ?? 30) : 100 - Number(po.deposit_pct ?? 30);
   const [cny, setCny] = useState("");
   const [ghs, setGhs] = useState("");
   const [method, setMethod] = useState(METHODS[0] ?? "");
@@ -58,7 +64,11 @@ export function ConfirmDepositDialog({
   useEffect(() => {
     if (!open) return;
     setError(null);
-    setCny(kind === "deposit" && po.deposit_due_cny ? String(Math.round(Number(po.deposit_due_cny))) : share(po.total_cny, pct));
+    setCny(
+      kind === "deposit" && po.deposit_due_cny
+        ? String(Math.round(Number(po.deposit_due_cny)))
+        : share(po.total_cny, pct),
+    );
     setGhs(share(po.total_ghs, pct));
     setBankRef("");
     setFileUrl(null);
@@ -75,7 +85,12 @@ export function ConfirmDepositDialog({
       setFileUrl(await uploadToCloudinary(file, signed.data));
       setFileName(file.name);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "The file didn't upload. Try again.");
+      // A refused sign request explains itself; an upload failure gets the plain reason.
+      setError(
+        e instanceof UploadError || !(e instanceof Error)
+          ? `The file didn’t upload. ${uploadFailureReason(e)}`
+          : e.message,
+      );
     } finally {
       setUploading(false);
     }
@@ -98,15 +113,21 @@ export function ConfirmDepositDialog({
       }
       if (kind === "deposit" && canAdvance && res.data.po_stage === "deposit_confirmed") {
         const moved = await advancePOStage(po.id, "in_production");
-        if (!moved.ok) toast.warning(`Deposit recorded, but the PO stayed at "deposit confirmed": ${moved.error.detail}`);
+        if (!moved.ok)
+          toast.warning(
+            `Deposit recorded, but the PO stayed at "deposit confirmed": ${moved.error.detail}`,
+          );
       }
-      toast.success(kind === "deposit" ? `Deposit confirmed for ${po.code}` : `Balance recorded for ${po.code}`);
+      toast.success(
+        kind === "deposit" ? `Deposit confirmed for ${po.code}` : `Balance recorded for ${po.code}`,
+      );
       onClose();
       router.refresh();
     });
   }
 
-  const title = kind === "deposit" ? `Confirm deposit paid - ${po.code}` : `Confirm balance paid - ${po.code}`;
+  const title =
+    kind === "deposit" ? `Confirm deposit paid - ${po.code}` : `Confirm balance paid - ${po.code}`;
   const valid = Number(ghs.replace(/,/g, "")) > 0;
 
   return (
@@ -139,12 +160,26 @@ export function ConfirmDepositDialog({
             {(f) => (
               <span className="flex h-input-mobile items-center gap-1.5 rounded-input-sm border border-border bg-surface px-3 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15 lg:h-input-desktop">
                 <span className="font-mono text-body-lg text-ink">¥</span>
-                <input {...f} inputMode="decimal" value={cny} onChange={(e) => setCny(e.target.value)} className="min-w-0 flex-1 bg-transparent font-mono text-body-lg text-ink outline-none" />
+                <input
+                  {...f}
+                  inputMode="decimal"
+                  value={cny}
+                  onChange={(e) => setCny(e.target.value)}
+                  className="min-w-0 flex-1 bg-transparent font-mono text-body-lg text-ink outline-none"
+                />
               </span>
             )}
           </Field>
           <Field quiet label="Charged to account (₵)">
-            {(f) => <Input {...f} inputMode="decimal" value={ghs} onChange={(e) => setGhs(e.target.value)} className="font-mono" />}
+            {(f) => (
+              <Input
+                {...f}
+                inputMode="decimal"
+                value={ghs}
+                onChange={(e) => setGhs(e.target.value)}
+                className="font-mono"
+              />
+            )}
           </Field>
           <Field quiet label="Method">
             {(f) => (
@@ -158,14 +193,31 @@ export function ConfirmDepositDialog({
             )}
           </Field>
           <Field quiet label="Bank reference">
-            {(f) => <Input {...f} value={bankRef} onChange={(e) => setBankRef(e.target.value)} className="font-mono" placeholder="STB-…" />}
+            {(f) => (
+              <Input
+                {...f}
+                value={bankRef}
+                onChange={(e) => setBankRef(e.target.value)}
+                className="font-mono"
+                placeholder="STB-…"
+              />
+            )}
           </Field>
         </div>
 
-        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-box border border-border border-dashed px-4 py-3.5 text-body text-secondary-text hover:bg-table-head focus-within:border-accent">
+        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-box border border-dashed border-border px-4 py-3.5 text-body text-secondary-text focus-within:border-accent hover:bg-table-head">
           <Paperclip className="size-4" aria-hidden />
-          {uploading ? "Uploading…" : fileName ? `Attached: ${fileName}` : "Attach wire confirmation (PDF / image)"}
-          <input type="file" accept="application/pdf,image/*" className="sr-only" onChange={(e) => attach(e.target.files?.[0])} />
+          {uploading
+            ? "Uploading…"
+            : fileName
+              ? `Attached: ${fileName}`
+              : "Attach wire confirmation (PDF / image)"}
+          <input
+            type="file"
+            accept="application/pdf,image/*"
+            className="sr-only"
+            onChange={(e) => attach(e.target.files?.[0])}
+          />
         </label>
 
         <div className="flex gap-2.5 rounded-box border border-callout-info-border bg-callout-info px-3.5 py-3 text-body text-callout-info-fg">
