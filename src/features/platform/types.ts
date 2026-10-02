@@ -35,6 +35,8 @@ export interface ChannelConfig {
   use_for?: string;
   /** Requested: restrict an active channel, e.g. "receipts_only" for email. */
   mode?: "all" | "receipts_only" | null;
+  /** A real provider is set up; an unconnected channel can't be switched on. */
+  connected?: boolean;
 }
 
 export interface AuditLog {

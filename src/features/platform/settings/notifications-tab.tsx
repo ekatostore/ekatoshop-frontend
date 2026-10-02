@@ -6,6 +6,7 @@ import { InfoNote, MobileRow, MobileRows, Pill, TimePicker } from "@/components/
 import type { MessageTemplate } from "@/features/messaging/types";
 import { cn } from "@/lib/cn";
 
+import { channelStatus } from "../channel-status";
 import type { ChannelConfig } from "../types";
 import { ChoiceSetting, Grid, NumberSetting, SettingsCard, ToggleSetting } from "./fields";
 import { useSettings } from "./settings-shell";
@@ -28,12 +29,8 @@ export const EVENT_LABEL: Record<string, string> = {
   "payment.failed": "Payment failed",
 };
 
-/** Channel status pill: Off, On, or a restricted mode such as "Receipts only". */
-export function channelStatus(c: ChannelConfig): { label: string; tone: "good" | "warn" | "neutral" } {
-  if (!c.is_active) return { label: "Off", tone: "neutral" };
-  if (c.mode === "receipts_only") return { label: "Receipts only", tone: "warn" };
-  return { label: "On", tone: "good" };
-}
+// The status pill lives in ../channel-status (shared with the Channel providers panel).
+export { channelStatus } from "../channel-status";
 
 function costLabel(cost: string | undefined): string {
   const n = Number(cost);

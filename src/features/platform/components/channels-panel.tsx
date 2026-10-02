@@ -12,6 +12,7 @@ import { Button, Callout, Checkbox, Dialog, EmptyState, Field, Input, Pill, Sele
 import { applyActionError } from "@/lib/api/form";
 
 import { deleteChannel, saveChannel } from "../actions";
+import { channelStatus } from "../channel-status";
 import type { ChannelConfig } from "../types";
 
 const schema = z.object({
@@ -95,7 +96,7 @@ export function ChannelsPanel({ items, canEdit }: { items: ChannelConfig[]; canE
                   <Td className="text-secondary-text">{item.provider || "-"}</Td>
                   <Td className="text-right font-mono">{item.cost ?? "-"}</Td>
                   <Td className="text-secondary-text">{item.use_for || "-"}</Td>
-                  <Td>{item.is_active === false ? <Pill tone="neutral">Off</Pill> : <Pill tone="good">On</Pill>}</Td>
+                  <Td>{(() => { const st = channelStatus(item); return <Pill tone={st.tone}>{st.label}</Pill>; })()}</Td>
                   {canEdit ? (
                     <Td className="text-right">
                       <div className="flex justify-end gap-2">
@@ -125,9 +126,21 @@ export function ChannelsPanel({ items, canEdit }: { items: ChannelConfig[]; canE
             <Field label="Cost">{(f) => <Input {...f} {...register("cost")} inputMode="decimal" />}</Field>
             <Field label="Use for">{(f) => <Input {...f} {...register("use_for")} placeholder="receipts" />}</Field>
           </div>
-          <Controller control={control} name="is_active" render={({ field }) => (
-            <Checkbox checked={field.value} onChange={(e) => field.onChange(e.target.checked)}>Active</Checkbox>
-          )} />
+          <Controller control={control} name="is_active" render={({ field }) => {
+            // An unconnected channel that's off can't be switched on (switching off always works).
+            const current = items.find((i) => i.id === editing);
+            const locked = current?.connected === false && !current.is_active;
+            return (
+              <div className="flex flex-col gap-1">
+                <Checkbox checked={field.value} disabled={locked} onChange={(e) => field.onChange(e.target.checked)}>Active</Checkbox>
+                {locked ? (
+                  <p className="text-caption text-secondary-text">
+                    No provider is set up for this channel yet, so it can’t be switched on. Its messages would never be delivered.
+                  </p>
+                ) : null}
+              </div>
+            );
+          }} />
         </div>
       </Dialog>
     </div>
