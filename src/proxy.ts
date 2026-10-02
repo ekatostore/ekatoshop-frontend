@@ -92,5 +92,6 @@ function route(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|svg|webp|avif)$).*)"],
+  // /monitoring is Sentry's tunnel (error reports) - never redirect or gate it.
+  matcher: ["/((?!monitoring|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|svg|webp|avif)$).*)"],
 };

@@ -1,3 +1,10 @@
+# Render Blueprint for the Ekatostore website (Next.js). Frankfurt, next to the
+# backend, so it reaches the API over Render's private network. Walkthrough:
+# docs/DEPLOY-RENDER.md
+#
+# Bun installs and builds (the lockfile is bun.lock); the server itself runs on
+# Node (`bun run start` runs `next start` under Node), the stable choice.
+
 services:
   - type: web
     name: ekatostore-web
@@ -31,4 +38,15 @@ services:
       - key: NEXT_PUBLIC_SUPPORT_WHATSAPP
         sync: false
       - key: NEXT_PUBLIC_SUPPORT_EMAIL
+        sync: false
+      # Optional: Sentry error reports (off while blank). The DSN is built into the
+      # pages, so redeploy after setting it. The other three upload source maps
+      # (readable stack traces); leave them blank to skip that.
+      - key: NEXT_PUBLIC_SENTRY_DSN
+        sync: false
+      - key: SENTRY_ORG
+        sync: false
+      - key: SENTRY_PROJECT
+        sync: false
+      - key: SENTRY_AUTH_TOKEN
         sync: false

@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";   // moved here in @sentry/nextjs v11
 import type { NextConfig } from "next";
 
 const securityHeaders = [
@@ -32,4 +33,13 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Sentry: reports go through /monitoring on our own domain (ad-blockers drop
+// direct requests to Sentry). Source maps upload only when SENTRY_AUTH_TOKEN is set.
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  tunnelRoute: "/monitoring",
+  silent: true,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+});

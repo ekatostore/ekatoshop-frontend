@@ -22,6 +22,7 @@
   "type": "module",
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
+    "@sentry/nextjs": "^11.2.0",
     "@t3-oss/env-nextjs": "^0.12.0",
     "@tanstack/react-query": "^5.62.7",
     "class-variance-authority": "^0.7.1",
