@@ -82,8 +82,11 @@ export function SiteFooter({
 
   return (
     <footer className="border-lp-border border-t bg-lp-surface/60 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
-      <Container className="grid gap-12 py-14 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,0.6fr))] lg:gap-10 lg:py-16">
-        <div className="max-w-[360px]">
+      {/* Brand + contacts | links. The links grid sizes itself from however many
+          columns there are (Categories only appears with live group buys), so on
+          tablet and desktop they always share one row. */}
+      <Container className="grid gap-10 py-12 sm:py-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,2.6fr)] lg:gap-12 lg:py-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)] xl:gap-16">
+        <div className="max-w-[380px]">
           <Link href="/" aria-label="Ekatostore home" className="inline-block rounded-md text-[16px] text-lp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-marigold-fill">
             <Wordmark />
           </Link>
@@ -114,13 +117,14 @@ export function SiteFooter({
             </ul>
           ) : null}
         </div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 border-lp-border border-t pt-10 md:auto-cols-fr md:grid-flow-col md:gap-x-8 lg:gap-x-6 lg:border-t-0 lg:pt-0 xl:gap-x-8">
         {columns.map((col) => (
-          <nav key={col.title} aria-label={col.title}>
-            <h2 className="font-semibold text-[14px] text-lp-ink">{col.title}</h2>
+          <nav key={col.title} aria-label={col.title} className="min-w-0">
+            <h2 className="font-semibold text-[13px] text-lp-ink uppercase tracking-[0.08em]">{col.title}</h2>
             <ul className="mt-4 flex flex-col gap-3">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-[15px] text-lp-muted transition-colors hover:text-lp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-marigold-fill">
+                  <Link href={l.href} className="inline-block py-0.5 text-[15px] text-lp-muted transition-colors hover:text-lp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-marigold-fill">
                     {l.label}
                   </Link>
                 </li>
@@ -128,6 +132,7 @@ export function SiteFooter({
             </ul>
           </nav>
         ))}
+        </div>
       </Container>
       <Container className="flex flex-col gap-4 border-lp-border border-t py-6 text-[13px] text-lp-faint sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
