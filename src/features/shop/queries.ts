@@ -44,11 +44,8 @@ export async function fetchCampaign(id: string): Promise<ShopCampaign | null> {
 export async function fetchSavedMap(): Promise<Map<string, string>> {
   if (!(await hasSession("customer"))) return new Map();
   try {
-    const api = await serverApi("customer");
-    const page = (await unwrap(
-      api.GET("/api/v1/shop/saved/", { params: { query: {} } }),
-    )) as Paginated<SavedCampaign>;
-    return new Map(page.results.map((row) => [row.campaign, row.id]));
+    const rows = await fetchAllSaved();
+    return new Map(rows.map((row) => [row.campaign, row.id]));
   } catch (error) {
     if (isApiError(error) && error.isSessionEnded) return new Map();
     throw error;
@@ -56,11 +53,19 @@ export async function fetchSavedMap(): Promise<Map<string, string>> {
 }
 
 export async function fetchSaved(): Promise<SavedCampaign[]> {
+  return fetchAllSaved();
+}
+
+/** Every saved row - the API pages by 25, so follow the pages (up to 500 saved). */
+async function fetchAllSaved(): Promise<SavedCampaign[]> {
   const api = await serverApi("customer");
-  const page = (await unwrap(
-    api.GET("/api/v1/shop/saved/", { params: { query: {} } }),
-  )) as Paginated<SavedCampaign>;
-  return page.results;
+  const rows: SavedCampaign[] = [];
+  for (let page = 1; page <= 20; page += 1) {
+    const data = (await unwrap(api.GET("/api/v1/shop/saved/", { params: { query: { page } } }))) as Paginated<SavedCampaign>;
+    rows.push(...data.results);
+    if (!data.next) break;
+  }
+  return rows;
 }
 
 /**

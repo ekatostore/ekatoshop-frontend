@@ -1,79 +1,176 @@
 "use client";
 
-import { Bookmark, Trash2 } from "lucide-react";
+import { Bookmark, Clock, Package } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { Card, EmptyState } from "@/components/ui";
-import { api, unwrap } from "@/lib/api/client";
+import { cn } from "@/lib/cn";
+import { useSavedStore } from "@/stores";
 
+import { ghs } from "../campaign-math";
+import { savedView, splitSaved } from "../saved-cards";
 import type { SavedCampaign } from "../types";
+import { Chip, ProgressTicks } from "./campaign-ui";
 
 /**
- * Saved list. The saved endpoint returns titles + ids only (no image/price), so
- * these are rows rather than full cards - richer cards would need the endpoint
- * to embed a campaign summary, or a fetch per id. Removal is optimistic.
+ * Saved group buys as cards: photo, status, price, progress and when it closes,
+ * still-open ones first. Removing goes through the shared saved store (so every
+ * bookmark on the site updates) and can be undone from the toast.
  */
-export function SavedList({ initial }: { initial: SavedCampaign[] }) {
+export function SavedList({ initial, serverNow }: { initial: SavedCampaign[]; serverNow: string }) {
   const [rows, setRows] = useState(initial);
-  const [busy, setBusy] = useState<string | null>(null);
+  const hydrate = useSavedStore((s) => s.hydrate);
+  const toggle = useSavedStore((s) => s.toggle);
+  const now = useMemo(() => new Date(serverNow), [serverNow]);
+
+  // Seed the store, so bookmarks elsewhere agree with this list.
+  useEffect(() => {
+    hydrate(Object.fromEntries(initial.map((r) => [r.campaign, r.id])));
+  }, [initial, hydrate]);
 
   async function remove(row: SavedCampaign) {
-    setBusy(row.id);
-    const snapshot = rows;
-    setRows((current) => current.filter((item) => item.id !== row.id));
+    setRows((current) => current.filter((r) => r.id !== row.id));
     try {
-      await unwrap(api.DELETE("/api/v1/shop/saved/{id}/", { params: { path: { id: row.id } } }));
+      await toggle(row.campaign);
+      toast.success("Removed from saved", {
+        action: {
+          label: "Undo",
+          onClick: async () => {
+            try {
+              await toggle(row.campaign);
+              const id = useSavedStore.getState().ids[row.campaign] ?? row.id;
+              setRows((current) => [{ ...row, id }, ...current.filter((r) => r.campaign !== row.campaign)]);
+            } catch {
+              toast.error("Couldn’t put it back. Find it again from Live.");
+            }
+          },
+        },
+      });
     } catch {
-      setRows(snapshot);
-      toast.error("Couldn't remove that. Try again.");
-    } finally {
-      setBusy(null);
+      setRows((current) => (current.some((r) => r.id === row.id) ? current : [row, ...current]));
+      toast.error("Couldn’t remove that. Try again.");
     }
   }
 
   if (rows.length === 0) {
     return (
-      <EmptyState
-        icon={Bookmark}
-        title="Nothing saved yet"
-        description="Tap the bookmark on any group buy to keep it here."
-        action={
-          <Link
-            href="/browse"
-            className="font-medium text-accent hover:underline"
-          >
-            Browse group buys
-          </Link>
-        }
-      />
+      <div className="flex flex-col items-center rounded-card border border-border-card bg-surface px-6 py-12 text-center">
+        <span className="grid size-12 place-items-center rounded-full bg-background-modal text-secondary-text">
+          <Bookmark className="size-6" aria-hidden />
+        </span>
+        <p className="mt-4 font-semibold text-body-lg text-ink">Nothing saved yet</p>
+        <p className="mt-1 max-w-sm text-body text-secondary-text">
+          Tap the bookmark on any group buy to keep it here, and come back before it closes.
+        </p>
+        <Link href="/live" className="mt-5 inline-flex h-11 items-center rounded-btn bg-primary px-5 font-semibold text-body text-primary-foreground hover:opacity-90">
+          Browse live group buys
+        </Link>
+      </div>
     );
   }
 
+  const { open, closed } = splitSaved(rows, now);
   return (
-    <Card>
-      <ul className="divide-y divide-border-hairline">
-        {rows.map((row) => (
-          <li key={row.id} className="flex items-center gap-3 px-4 py-3">
+    <div className="flex flex-col gap-8">
+      {open.length > 0 ? (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {open.map((row, i) => <SavedCard key={row.id} row={row} now={now} index={i} onRemove={remove} />)}
+        </ul>
+      ) : (
+        <p className="rounded-card border border-border-card bg-surface px-5 py-4 text-body text-secondary-text">
+          None of your saved group buys are open right now.{" "}
+          <Link href="/live" className="font-semibold text-accent hover:underline">See what’s live</Link>
+        </p>
+      )}
+      {closed.length > 0 ? (
+        <section aria-labelledby="saved-closed" className="flex flex-col gap-3">
+          <h2 id="saved-closed" className="font-semibold text-body text-secondary-text">No longer open</h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {closed.map((row, i) => <SavedCard key={row.id} row={row} now={now} index={open.length + i} onRemove={remove} />)}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function SavedCard({ row, now, index, onRemove }: { row: SavedCampaign; now: Date; index: number; onRemove: (row: SavedCampaign) => void }) {
+  const c = row.campaign_card;
+  const v = savedView(c, now);
+  const href = `/campaigns/${row.campaign}`;
+  const price = c?.unit_price_ghs ? Number(c.unit_price_ghs) : null;
+
+  return (
+    <li
+      className={cn(
+        "eka-rise group relative flex flex-col overflow-hidden rounded-card border border-border-card bg-surface shadow-[0_1px_2px_rgb(15_28_51/0.05)] transition-[transform,box-shadow] duration-200",
+        v.open ? "hover:-translate-y-0.5 hover:shadow-md" : "opacity-80",
+      )}
+      style={{ ["--i" as string]: Math.min(index, 8) }}
+    >
+      <div className="relative aspect-[16/10] overflow-hidden border-border-hairline border-b bg-background-modal">
+        {c?.image_url ? (
+          <img src={c.image_url} alt="" loading="lazy" className={cn("h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]", !v.open && "grayscale")} />
+        ) : (
+          <span className="grid h-full w-full place-items-center text-muted">
+            <Package className="size-8" aria-hidden />
+          </span>
+        )}
+        <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">
+          <Chip tone={v.tone} overlay>{v.label}</Chip>
+          <button
+            type="button"
+            onClick={() => onRemove(row)}
+            aria-label={`Remove ${row.campaign_title} from saved`}
+            title="Remove from saved"
+            className="relative z-[2] grid size-9 shrink-0 place-items-center rounded-full bg-surface/90 shadow-sm backdrop-blur transition-colors hover:bg-surface"
+          >
+            <Bookmark className="size-[18px] fill-accent text-accent" aria-hidden />
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <h3 className="line-clamp-2 font-semibold text-body-lg text-ink leading-snug">
+          {/* The whole card opens the group buy; the bookmark sits above this link. */}
+          <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">{row.campaign_title}</Link>
+        </h3>
+
+        {price !== null ? (
+          <p className="flex items-baseline gap-1.5">
+            <span className="font-bold font-mono text-body-lg text-ink tabular-nums">{ghs(price)}</span>
+            <span className="text-caption text-muted">per unit</span>
+          </p>
+        ) : null}
+
+        {c && c.moq_target > 0 ? (
+          <div className="flex flex-col gap-1.5">
+            <ProgressTicks value={v.pct} tone={v.pct >= 100 ? "good" : "warn"} />
+            <p className="flex justify-between gap-2 text-caption text-secondary-text">
+              <span className="tabular-nums">{v.units}</span>
+              <span className="tabular-nums">{v.pct}%</span>
+            </p>
+          </div>
+        ) : null}
+
+        <div className="mt-auto flex items-center justify-between gap-3 pt-1">
+          <span className={cn("inline-flex items-center gap-1.5 text-caption", v.open ? "text-secondary-text" : "text-muted")}>
+            <Clock className="size-3.5" aria-hidden />
+            {v.when}
+          </span>
+          {v.open ? (
             <Link
-              href={`/campaigns/${row.campaign}`}
-              className="min-w-0 flex-1 truncate font-medium text-body text-ink hover:text-accent"
+              href={`${href}?join=1`}
+              className="relative z-[1] inline-flex h-9 items-center rounded-btn bg-primary px-4 font-semibold text-body text-primary-foreground transition-opacity hover:opacity-90"
             >
-              {row.campaign_title}
+              Join
             </Link>
-            <button
-              type="button"
-              onClick={() => remove(row)}
-              disabled={busy === row.id}
-              aria-label={`Remove ${row.campaign_title}`}
-              className="grid size-9 shrink-0 place-items-center rounded-btn-desktop text-secondary-text hover:bg-background-modal hover:text-danger disabled:opacity-50"
-            >
-              <Trash2 className="size-4" />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </Card>
+          ) : (
+            <span className="relative z-[1] font-semibold text-accent text-body">View</span>
+          )}
+        </div>
+      </div>
+    </li>
   );
 }

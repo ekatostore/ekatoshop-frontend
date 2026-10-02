@@ -97,10 +97,24 @@ export interface ShopCategoryPage {
   children: Array<{ id: string; name: string; slug: string; campaign_count: number }>;
 }
 
+/** The group-buy summary embedded in each saved row (shop/saved/). */
+export interface SavedCard {
+  id: string;
+  code: string;
+  status: string;
+  unit_price_ghs: string | null;
+  committed_units: number;
+  moq_target: number;
+  deadline: string;
+  closed_at: string | null;
+  image_url: string | null;
+}
+
 export interface SavedCampaign {
   id: string;
   campaign: string;
   campaign_title: string;
+  campaign_card?: SavedCard | null;
   created_at: string;
 }
 
