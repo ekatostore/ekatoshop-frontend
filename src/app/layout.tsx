@@ -43,8 +43,11 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <body className="min-h-dvh font-sans antialiased">
+      <head>
+        {/* Before anything paints: apply the saved light/dark choice (no flash on reload). */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-dvh font-sans antialiased">
         <ThemeProvider>
           <QueryProvider>
             <ChallengeProvider>{children}</ChallengeProvider>

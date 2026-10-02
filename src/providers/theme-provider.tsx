@@ -19,21 +19,43 @@ function systemPrefersDark(): boolean {
 
 function applyTheme(theme: Theme): void {
   const dark = theme === "dark" || (theme === "system" && systemPrefersDark());
-  document.documentElement.classList.toggle("dark", dark);
+  const root = document.documentElement;
+  root.classList.toggle("dark", dark);
+  root.style.colorScheme = dark ? "dark" : "light";   // native scrollbars and form controls follow at once
 }
 
-/** light / dark / system theming via a small context. The class is set pre-paint
- *  by `themeInitScript` (no flash); this keeps it in sync and follows the OS
- *  while on "system". */
+function readStored(): Theme {
+  try {
+    const t = localStorage.getItem(STORAGE_KEY);
+    return t === "light" || t === "dark" ? t : "system";
+  } catch {
+    return "system";
+  }
+}
+
+/**
+ * light / dark / system theming via a small context. The class is set pre-paint
+ * by `themeInitScript` (in <head>); this keeps it in sync, follows the OS while
+ * on "system", and follows changes made in other tabs.
+ *
+ * `theme` starts as null = "not read yet": nothing is applied until the stored
+ * choice is known. (Starting at "system" applied the OS theme for one frame
+ * before the stored choice - a flash whenever the two differ.)
+ */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("system");
+  const [theme, setThemeState] = useState<Theme | null>(null);
 
   useEffect(() => {
-    const stored = (localStorage.getItem(STORAGE_KEY) as Theme | null) ?? "system";
-    setThemeState(stored);
+    setThemeState(readStored());
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY) setThemeState(readStored());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   useEffect(() => {
+    if (theme === null) return;   // the init script already applied the stored theme
     applyTheme(theme);
     if (theme !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -51,7 +73,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setThemeState(next);
   }
 
-  return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ theme: theme ?? "system", setTheme }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme(): ThemeCtx {
@@ -60,5 +82,5 @@ export function useTheme(): ThemeCtx {
   return ctx;
 }
 
-/** Runs before paint (inline in <body>) so there's no light flash on load. */
-export const themeInitScript = `(function(){try{var t=localStorage.getItem('${STORAGE_KEY}')||'system';var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+/** Runs before anything paints (inline in <head>): applies the stored theme so the first frame is already right. */
+export const themeInitScript = `(function(){try{var t=localStorage.getItem('${STORAGE_KEY}')||'system';var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
