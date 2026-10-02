@@ -14,13 +14,11 @@ import { getRefund } from "./queries";
 /** All money actions are Owner/Finance (MONEY) - enforced by Django. */
 function fail(error: unknown): { ok: false; error: ActionError } {
   const api = toApiError(error);
-  // A bare DRF "Not found." on 404/405 means the route itself is missing.
-  const missing = (api.status === 404 || api.status === 405) && /^(not found\.?|we couldn't find that\.?|method .* not allowed\.?)$/i.test(api.detail.trim());
   return {
     ok: false,
     error: {
-      code: missing ? "not_available" : api.code,
-      detail: missing ? "This action needs a backend endpoint that isn't live yet." : api.detail,
+      code: api.code,
+      detail: api.detail,
       fieldErrors: api.fieldErrors,
     },
   };

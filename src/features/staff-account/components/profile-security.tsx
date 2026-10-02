@@ -9,7 +9,7 @@ import { Button, Callout, Dialog, Field, InfoNote, Input, MobileRow, MobileRows,
 import { staffLogout } from "@/features/auth/staff-actions";
 import { AvatarEditor } from "@/features/uploads/avatar-editor";
 import { signUpload } from "@/features/uploads/sign";
-import { rawJson } from "@/lib/api/raw";
+import { rawErrorDetail, rawJson } from "@/lib/api/raw";
 import { formatNational } from "@/lib/format/phone";
 
 import { anyGeolocated, placeOf } from "../location";
@@ -35,8 +35,7 @@ async function send(path: string, method: string, body?: unknown): Promise<strin
     await rawJson(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
     return null;
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "";
-    return msg.startsWith("404") || msg.startsWith("405") ? "This needs a backend endpoint that isn't live yet." : "That didn't go through. Try again.";
+    return rawErrorDetail(e, "That didn't go through. Try again.");
   }
 }
 
@@ -331,7 +330,7 @@ function BackupCodesDialog({ remaining, onClose }: { remaining: number | null; o
         const data = await rawJson<{ codes: string[] }>("/api/v1/ops/me/2fa/backup-codes/", { method: "POST" });
         setCodes(data.codes);
       } catch (e) {
-        setError(e instanceof Error && /^40[45]/.test(e.message) ? "This needs a backend endpoint that isn't live yet." : "Couldn't make new codes. Try again.");
+        setError(rawErrorDetail(e, "Couldn't make new codes. Try again."));
       }
     });
   }

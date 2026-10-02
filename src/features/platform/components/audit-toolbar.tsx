@@ -64,10 +64,6 @@ export function AuditToolbar({ actors }: { actors: AuditActor[] }) {
     setExporting(true);
     try {
       const response = await fetch(`/api/v1/platform/export/audit/?${query.toString()}`, { headers: { Accept: "text/csv" } });
-      if (response.status === 404 || response.status === 405 || response.status === 501) {
-        toast.error("Exporting the audit log needs a backend endpoint that isn’t live yet.");
-        return;
-      }
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as { detail?: string } | null;
         toast.error(body?.detail ?? "The export didn’t complete. Try again.");

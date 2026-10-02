@@ -6,7 +6,7 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button, Callout, Select, TimePicker, ToggleRow } from "@/components/ui";
-import { rawJson } from "@/lib/api/raw";
+import { rawErrorDetail, rawJson } from "@/lib/api/raw";
 import { cn } from "@/lib/cn";
 import { formatNational } from "@/lib/format/phone";
 
@@ -57,7 +57,7 @@ export function MyNotifications({
         toast.success("Notification preferences saved");
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error && /^40[45]/.test(e.message) ? "Saving needs the notification-preferences endpoint, which isn't live yet." : "Couldn't save. Try again.");
+        setError(rawErrorDetail(e, "Couldn't save. Try again."));
       }
     });
   }

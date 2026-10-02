@@ -245,12 +245,11 @@ export async function receiveLine(
 
 function missingOr(error: unknown): { ok: false; error: ActionError } {
   const api = toApiError(error);
-  const missing = api.status === 404 || api.status === 405;
   return {
     ok: false,
     error: {
-      code: missing ? "not_available" : api.code,
-      detail: missing ? "This action needs a backend endpoint that isn't live yet." : api.detail,
+      code: api.code,
+      detail: api.detail,
       fieldErrors: api.fieldErrors,
     },
   };

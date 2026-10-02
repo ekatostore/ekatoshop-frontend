@@ -162,11 +162,7 @@ export async function sendNudgeTest(
     });
     return { ok: true, data: undefined };
   } catch (error) {
-    const result = fail(error);
-    if (result.error.code === "not_found" || /not found/i.test(result.error.detail)) {
-      result.error.detail = "Test sends need a backend endpoint that isn't live yet.";
-    }
-    return result;
+    return fail(error);
   }
 }
 

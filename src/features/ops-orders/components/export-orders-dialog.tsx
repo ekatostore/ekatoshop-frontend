@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button, Callout, Dialog, InfoNote, OptionGrid } from "@/components/ui";
-import { rawJson } from "@/lib/api/raw";
+import { rawErrorDetail, rawJson } from "@/lib/api/raw";
 
 type Format = "csv" | "xlsx" | "pdf";
 const COLUMNS = [
@@ -49,7 +49,7 @@ export function ExportOrdersButton({ rows, filterQuery, canPii }: { rows: number
         toast.success("Export started - we’ll email you the file when it’s ready.");
         setOpen(false);
       } catch (e) {
-        setError(e instanceof Error && e.message.startsWith("404") ? "Large exports need the export-jobs endpoint, which isn’t live yet. Narrow the filters to export directly." : "The export couldn’t start. Try again.");
+        setError(rawErrorDetail(e, "The export couldn’t start. Try again."));
       }
     });
   }

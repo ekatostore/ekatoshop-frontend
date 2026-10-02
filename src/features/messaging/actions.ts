@@ -97,10 +97,6 @@ export async function sendTemplateTest(
     });
     return { ok: true, data: { sent_to: data?.sent_to ?? "" } };
   } catch (error) {
-    const api = toApiError(error);
-    if (api.status === 404 || api.status === 405) {
-      return { ok: false, error: { code: "not_available", detail: "Test sends need a backend endpoint that isn't live yet." } };
-    }
     return fail(error);
   }
 }

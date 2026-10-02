@@ -20,9 +20,8 @@ import { GROUP_LABELS, type SearchHit, type SearchResults } from "../types";
  * closes on Esc or a backdrop click. ↑ ↓ walk the flattened results and Enter
  * opens the highlighted one.
  *
- * Data: GET /api/v1/ops/search/?q= (not live yet - see the API gaps). Until it
- * answers, the box falls back to a federated search over the existing list
- * endpoints, and stops trying the missing one for the rest of the session.
+ * Data: GET /api/v1/ops/search/?q=. If that ever fails, the box falls back to
+ * a federated search over the list endpoints for the rest of the session.
  */
 let unifiedEndpointMissing = false;
 
