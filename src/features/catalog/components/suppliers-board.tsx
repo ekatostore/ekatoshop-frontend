@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 
 import { leadLabel, onTime, percentLabel, placeLabel, waLink } from "../format";
 import type { Supplier } from "../types";
+import { RevealOnSelect, SupplierActions } from "./supplier-actions";
 
 const HEAD = "type-table-head whitespace-nowrap px-3 py-2.5 text-left";
 const TONE = { good: "text-signal-good", warn: "text-signal-urgent", bad: "text-signal-bad", muted: "text-muted" } as const;
@@ -128,11 +129,16 @@ export function SupplierPanel({
   return (
     <aside id="supplier-detail" className="flex scroll-mt-20 flex-col gap-4 rounded-card border border-border-card bg-surface p-5 lg:sticky lg:top-20">
       <div className="border-border-hairline border-b pb-3">
+        {supplier.is_active === false ? (
+          <p className="mb-2 inline-flex rounded-full bg-background-modal px-2.5 py-0.5 font-semibold text-caption text-secondary-text">Removed</p>
+        ) : null}
         <h2 className="font-bold text-title-lg text-ink">{supplier.company_name}</h2>
         <p className="font-mono text-caption text-secondary-text">
           {[since, count !== null && count !== undefined ? `${count} PO${count === 1 ? "" : "s"}` : null].filter(Boolean).join(" · ") || placeLabel(supplier)}
         </p>
       </div>
+      <RevealOnSelect id={supplier.id} />
+      {canEdit ? <SupplierActions id={supplier.id} name={supplier.company_name} active={supplier.is_active !== false} /> : null}
       <dl className="flex flex-col text-body">
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-3 py-1.5">
@@ -167,11 +173,7 @@ export function SupplierPanel({
             Message on WhatsApp
           </a>
         ) : null}
-        {canEdit ? (
-          <Link href={`/ops/catalog/suppliers/${supplier.id}`} className="text-center text-body text-accent hover:underline">
-            Edit supplier
-          </Link>
-        ) : null}
+
       </div>
     </aside>
   );

@@ -117,7 +117,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
             <>
               <BulkImportButton
                 categories={lookups.categories.map((c) => ({ id: c.id, name: c.name }))}
-                suppliers={lookups.suppliers.map((s) => ({ id: s.id, name: s.company_name }))}
+                suppliers={lookups.suppliers.filter((s) => s.is_active !== false).map((s) => ({ id: s.id, name: s.company_name }))}
               />
               <Link href="/ops/catalog/products/new" className={buttonVariants({ size: "desktop", className: "flex-1 sm:flex-none" })}>
                 + New product
@@ -144,7 +144,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   } else if (tab === "suppliers") {
     const { suppliers, categories } = await getCatalogLookups();
     const q = first(sp.q)?.toLowerCase();
-    const shown = q ? suppliers.filter((s) => `${s.company_name} ${s.contact_person ?? ""} ${s.city ?? ""}`.toLowerCase().includes(q)) : suppliers;
+    // Removed (deactivated) suppliers are hidden unless asked for (?show=removed).
+    const showRemoved = first(sp.show) === "removed";
+    const removedCount = suppliers.filter((s) => s.is_active === false).length;
+    const inView = suppliers.filter((s) => (s.is_active === false) === showRemoved);
+    const shown = q ? inView.filter((s) => `${s.company_name} ${s.contact_person ?? ""} ${s.city ?? ""}`.toLowerCase().includes(q)) : inView;
     const selected = shown.find((s) => s.id === first(sp.supplier)) ?? shown[0] ?? null;
     let pos: PurchaseOrder[] = [];
     let poCount: number | null = null;
@@ -175,12 +179,21 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           ) : null
         }
       >
+        {removedCount > 0 || showRemoved ? (
+          <p className="mb-3 text-body text-secondary-text">
+            {showRemoved ? (
+              <>Showing removed suppliers. <Link href="/ops/catalog?tab=suppliers" className="font-semibold text-accent hover:underline">Back to active suppliers</Link></>
+            ) : (
+              <Link href="/ops/catalog?tab=suppliers&show=removed" className="font-semibold text-accent hover:underline">Show removed ({removedCount})</Link>
+            )}
+          </p>
+        ) : null}
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <SuppliersTable
             suppliers={shown}
             categoryNames={new Map(categories.map((c) => [c.id, c.name]))}
             selectedId={selected?.id ?? null}
-            hrefFor={(id) => `/ops/catalog?tab=suppliers&supplier=${id}`}
+            hrefFor={(id) => `/ops/catalog?tab=suppliers${showRemoved ? "&show=removed" : ""}&supplier=${id}`}
           />
           {selected ? <SupplierPanel supplier={selected} pos={pos} poCount={poCount} canEdit={canEdit} /> : null}
         </div>

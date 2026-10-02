@@ -29,7 +29,10 @@ export default async function PurchaseOrderDocumentPage({ params }: { params: Pr
   const subtotal = po.lines.reduce((n, l) => n + Number(l.amount_cny || 0), 0) || Number(po.total_cny ?? 0);
   const pct = Number(po.deposit_pct ?? 30);
   const deposit = po.deposit_due_cny ? Number(po.deposit_due_cny) : Math.round((subtotal * pct) / 100);
-  const incoterm = [po.incoterm || supplier?.incoterm, supplier?.city].filter(Boolean).join(" ");
+  // Incoterms are stored with their named place ("FOB Guangzhou", "CIF Tema"); only a bare
+  // code from older data ("FOB") gets the supplier's city added.
+  const term = (po.incoterm || supplier?.incoterm || "").trim();
+  const incoterm = term && !term.includes(" ") && supplier?.city ? `${term} ${supplier.city}` : term;
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4 print:max-w-none">

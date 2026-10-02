@@ -133,9 +133,20 @@ export async function saveSupplier(
     (async () => {
       const api = await serverApi("staff");
       const data = (await (id
-        ? unwrap(api.PATCH("/api/v1/catalog/suppliers/{id}/", { params: { path: { id } }, body: noNulls({ ...input, is_active: input.is_active ?? true }) }))
+        ? unwrap(api.PATCH("/api/v1/catalog/suppliers/{id}/", { params: { path: { id } }, body: noNulls({ ...input }) }))   // edits never restore a removed supplier
         : unwrap(api.POST("/api/v1/catalog/suppliers/", { body: noNulls({ ...input, is_active: input.is_active ?? true }) })))) as { id: string };
       return { id: data.id };
+    })(),
+  );
+}
+
+/** Bring back a removed supplier (PATCH is_active). */
+export async function restoreSupplier(id: string): Promise<ActionResult> {
+  return ok(
+    (async () => {
+      const api = await serverApi("staff");
+      await unwrap(api.PATCH("/api/v1/catalog/suppliers/{id}/", { params: { path: { id } }, body: { is_active: true } }));
+      return undefined;
     })(),
   );
 }

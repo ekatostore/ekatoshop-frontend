@@ -29,7 +29,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       <ProductEditor
         product={product}
         categories={lookups.categories}
-        suppliers={lookups.suppliers}
+        // Removed suppliers aren't offered - except this product's own, so it still shows.
+        suppliers={lookups.suppliers.filter((s) => s.is_active !== false || s.id === product?.default_supplier)}
         history={(campaigns?.results ?? []).map(historyRow)}
         canEdit={can(me, "campaigns", "edit")}
       />

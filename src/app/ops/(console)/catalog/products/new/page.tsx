@@ -10,7 +10,7 @@ export default async function NewProductPage() {
   const { categories, suppliers } = await getCatalogLookups();
   return (
     <div className="mx-auto w-full max-w-4xl">
-      <ProductEditor product={null} categories={categories} suppliers={suppliers} history={[]} canEdit />
+      <ProductEditor product={null} categories={categories} suppliers={suppliers.filter((s) => s.is_active !== false)} history={[]} canEdit />
     </div>
   );
 }
