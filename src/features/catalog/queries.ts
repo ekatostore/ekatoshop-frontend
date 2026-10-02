@@ -12,6 +12,8 @@ interface ListQuery {
   category?: string;
   default_supplier?: string;
   is_active?: boolean;
+  /** Suppliers: also list removed ones (the backend leaves them out by default). */
+  include_removed?: boolean;
   ordering?: string;
 }
 
@@ -75,7 +77,8 @@ async function all<T>(fetchPage: (page: number) => Promise<Paginated<T>>, maxPag
 export async function getCatalogLookups(): Promise<{ categories: Category[]; suppliers: Supplier[]; duty: DutyClass[] }> {
   const [categories, suppliers, duty] = await Promise.all([
     all((page) => listCategories({ page, ordering: "sort_order" })),
-    all((page) => listSuppliers({ page })),
+    // Removed suppliers too: the Suppliers tab offers "Show removed"; every picker filters them out.
+    all((page) => listSuppliers({ page, include_removed: true })),
     all((page) => listDutyClasses({ page }), 2).catch(() => [] as DutyClass[]),
   ]);
   return { categories, suppliers, duty };
