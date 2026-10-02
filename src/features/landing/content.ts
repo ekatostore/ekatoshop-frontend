@@ -12,7 +12,8 @@ export const LANDING = {
     lead: "Join a group buy for laptops, appliances and more. Your money is held until the group fills, duty is already in the price, and if the group doesn’t fill you’re refunded automatically.",
     primary: { label: "Browse live group buys", href: "/live" },
     secondary: { label: "How it works", href: "#how-it-works" },
-    payments: "Pay with MTN MoMo, Telecel Cash, AirtelTigo Money or card. Payments are processed by Paystack.",
+    payments:
+      "Pay with MTN MoMo, Telecel Cash, AirtelTigo Money or card. Payments are processed by Paystack.",
   },
   live: {
     title: "Live group buys",
@@ -23,10 +24,22 @@ export const LANDING = {
     title: "How a group buy works",
     lead: "One bulk order to the factory instead of hundreds of small ones. That’s where the saving comes from.",
     steps: [
-      { title: "Join and pay", body: "Pick a group buy and pay by MoMo or card. The money is held, not spent." },
-      { title: "The group fills", body: "When enough people join, one bulk order goes to the factory. Until then you can cancel for free." },
-      { title: "Shipped to Tema", body: "It travels by sea and clears customs. Duty is already in your price." },
-      { title: "Delivered to you", body: "We bring it to your address. Every stage shows up in your order." },
+      {
+        title: "Join and pay",
+        body: "Pick a group buy and pay by MoMo or card. The money is held, not spent.",
+      },
+      {
+        title: "The group fills",
+        body: "When enough people join, one bulk order goes to the factory. Until then you can cancel for free.",
+      },
+      {
+        title: "Shipped to Tema",
+        body: "It travels by sea and clears customs. Duty is already in your price.",
+      },
+      {
+        title: "Delivered to you",
+        body: "We bring it to your address. Every stage shows up in your order.",
+      },
     ],
     refund: {
       title: "If the group doesn’t fill",
@@ -38,33 +51,82 @@ export const LANDING = {
     lead: "Each group buy has price tiers. The more units the group commits, the lower the tier - and the price that’s live when you join is locked for your order.",
     ladderLabel: "People in the group",
     compareTitle: "Group price against shop price",
-    compareNote: "Shop prices are what the same model costs in Accra shops, checked when the group buy opened.",
+    compareNote:
+      "Shop prices are what the same model costs in Accra shops, checked when the group buy opened.",
   },
   guarantees: {
     title: "What you can count on",
     items: [
-      { icon: "lock", title: "Held, not spent", body: "Your payment is held until the group reaches its target. Nobody is paid before then." },
-      { icon: "receipt", title: "No surprises at the door", body: "Duty and clearing are in the price. The delivery fee is shown before you pay." },
-      { icon: "route", title: "Tracked from the factory", body: "Factory, sea, Tema, warehouse, your door. Every stage appears in your order." },
-      { icon: "refund", title: "Refunds that happen on their own", body: "A group that misses its target refunds everyone to the method they paid with." },
+      {
+        icon: "lock",
+        title: "Held, not spent",
+        body: "Your payment is held until the group reaches its target. Nobody is paid before then.",
+      },
+      {
+        icon: "receipt",
+        title: "No surprises at the door",
+        body: "Duty and clearing are in the price. The delivery fee is shown before you pay.",
+      },
+      {
+        icon: "route",
+        title: "Tracked from the factory",
+        body: "Factory, sea, Tema, warehouse, your door. Every stage appears in your order.",
+      },
+      {
+        icon: "refund",
+        title: "Refunds that happen on their own",
+        body: "A group that misses its target refunds everyone to the method they paid with.",
+      },
     ],
   },
   stories: {
     title: "From people who’ve bought this way",
     quotes: [
-      { quote: "I watched the laptop group fill up over a week. It came to Madina for less than the shops at Circle wanted.", name: "Kofi A.", place: "Madina", bought: "14-inch laptop" },
-      { quote: "My first group didn’t fill. The MoMo refund came back without me calling anybody, so I joined the next one.", name: "Esi M.", place: "Kumasi", bought: "Chest freezer" },
-      { quote: "No duty surprise and no running to the port. It showed up at the shop.", name: "Yaw D.", place: "Tema", bought: "Split air conditioner" },
+      {
+        quote:
+          "I watched the laptop group fill up over a week. It came to Madina for less than the shops at Circle wanted.",
+        name: "Kofi Amoafo.",
+        place: "Madina",
+        bought: "14-inch laptop",
+      },
+      {
+        quote:
+          "My first group didn’t fill. The MoMo refund came back without me calling anybody, so I joined the next one.",
+        name: "Mr. Koomson.",
+        place: "Kumasi",
+        bought: "Chest freezer",
+      },
+      {
+        quote: "No duty surprise and no running to the port. It showed up at the shop.",
+        name: "Auntie Lydia.",
+        place: "Tema",
+        bought: "Split air conditioner",
+      },
     ],
   },
   faq: {
     title: "Questions people ask first",
     items: [
-      { q: "What happens if the group doesn’t fill?", a: "The group buy is cancelled and everyone is refunded automatically to the MoMo wallet or card they paid with. You don’t need to ask." },
-      { q: "Will I pay anything extra when it arrives?", a: "No. Duty and clearing are already in the price, and the delivery fee is shown before you pay." },
-      { q: "Can I change my mind after joining?", a: "Yes. You can cancel for free until the group reaches its target. After that the bulk order is placed with the factory." },
-      { q: "How long does delivery take?", a: "Most group buys arrive 5 to 8 weeks after the group fills. Each group buy shows its own estimate, and your order shows every stage." },
-      { q: "Is my money safe while I wait?", a: "Your payment is held and not spent until the group reaches its target. Payments are processed by Paystack." },
+      {
+        q: "What happens if the group doesn’t fill?",
+        a: "The group buy is cancelled and everyone is refunded automatically to the MoMo wallet or card they paid with. You don’t need to ask.",
+      },
+      {
+        q: "Will I pay anything extra when it arrives?",
+        a: "No. Duty and clearing are already in the price, and the delivery fee is shown before you pay.",
+      },
+      {
+        q: "Can I change my mind after joining?",
+        a: "Yes. You can cancel for free until the group reaches its target. After that the bulk order is placed with the factory.",
+      },
+      {
+        q: "How long does delivery take?",
+        a: "Most group buys arrive 5 to 8 weeks after the group fills. Each group buy shows its own estimate, and your order shows every stage.",
+      },
+      {
+        q: "Is my money safe while I wait?",
+        a: "Your payment is held and not spent until the group reaches its target. Payments are processed by Paystack.",
+      },
     ],
   },
   closing: {
