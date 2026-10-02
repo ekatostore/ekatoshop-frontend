@@ -47,6 +47,8 @@ function GroupForm({ group, canEdit }: { group: SettingGroupSchema; canEdit: boo
   }
 
   return (
+    // Anchor per group (e.g. #settings-company, linked from the settings menu).
+    <div id={`settings-${group.group}`} className="scroll-mt-24">
     <Card>
       <CardHeader title={group.label} action={canEdit ? <Button size="desktop" loading={pending} onClick={save}>Save</Button> : undefined} />
       <CardBody className="flex flex-col gap-4">
@@ -91,6 +93,7 @@ function GroupForm({ group, canEdit }: { group: SettingGroupSchema; canEdit: boo
         })}
       </CardBody>
     </Card>
+    </div>
   );
 }
 

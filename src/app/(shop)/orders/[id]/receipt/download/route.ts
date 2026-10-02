@@ -10,19 +10,22 @@ import { getSessionToken } from "@/lib/auth/session";
  * filename. If there's no PDF to give, the buyer goes back to the receipt page
  * with ?pdf=<reason> and sees why - never a bare JSON error.
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const token = await getSessionToken("customer");
-  if (!token) return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(`/orders/${id}/receipt`)}`, request.url));
+  // Redirects use the public address: behind Render's proxy, request.url is the
+  // server's own (http://localhost:10000/...), which a browser can't reach.
+  const site = (path: string) => new URL(path, env.NEXT_PUBLIC_APP_URL);
+  if (!token) return NextResponse.redirect(site(`/login?next=${encodeURIComponent(`/orders/${id}/receipt`)}`));
 
-  const back = (reason: string) =>
-    NextResponse.redirect(new URL(`/orders/${encodeURIComponent(id)}/receipt?pdf=${reason}`, request.url), 303);
+  const back = (reason: string) => NextResponse.redirect(site(`/orders/${encodeURIComponent(id)}/receipt?pdf=${reason}`), 303);
 
   const base = env.API_BASE_URL.replace(/\/$/, "");
   let res: Response;
   try {
     res = await fetch(`${base}/api/v1/shop/orders/${encodeURIComponent(id)}/receipt/pdf/`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/pdf" },
+      // JSON too: a refusal ("not paid") comes back as JSON, and the API checks Accept.
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/pdf, application/json" },
       cache: "no-store",
     });
   } catch (cause) {

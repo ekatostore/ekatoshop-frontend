@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getSupplier } from "@/features/catalog/queries";
-import { COMPANY, PO_FOOTER } from "@/features/fulfilment/company";
+import { PO_FOOTER } from "@/features/fulfilment/company";
+import { getCompanyProfile } from "@/features/fulfilment/company-profile";
 import { PoDocumentActions } from "@/features/fulfilment/components/po-document-actions";
 import { getPurchaseOrder } from "@/features/fulfilment/queries";
 import { guardArea } from "@/features/ops/guard";
@@ -19,6 +20,7 @@ const date = (iso: string) => format(parseISO(iso), "d MMM yyyy");
  * rail, top bar and the action buttons are hidden in print.
  */
 export default async function PurchaseOrderDocumentPage({ params }: { params: Promise<{ id: string }> }) {
+  const company = await getCompanyProfile();
   await guardArea("shipments");
   const po = await getPurchaseOrder((await params).id);
   if (!po) notFound();
@@ -38,11 +40,11 @@ export default async function PurchaseOrderDocumentPage({ params }: { params: Pr
       <article className="rounded-card border border-border-card bg-surface px-5 py-6 sm:px-8 sm:py-8 print:border-0 print:p-0">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="font-bold text-heading text-ink">{COMPANY.name}</p>
-            <p className="text-body text-secondary-text">{COMPANY.address}</p>
-            <p className="text-body text-secondary-text">
-              TIN {COMPANY.tin} · {COMPANY.email}
-            </p>
+            <p className="font-bold text-heading text-ink">{company.name}</p>
+            {company.address ? <p className="text-body text-secondary-text">{company.address}</p> : null}
+            {company.tin || company.email ? (
+              <p className="text-body text-secondary-text">{[company.tin ? `TIN ${company.tin}` : "", company.email].filter(Boolean).join(" · ")}</p>
+            ) : null}
           </div>
           <div className="font-mono sm:text-right">
             <p className="font-bold text-body-lg text-ink tracking-wide">PURCHASE ORDER</p>

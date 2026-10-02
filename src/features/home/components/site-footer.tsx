@@ -42,7 +42,7 @@ export function SiteFooter() {
         </div>
         <div className="mt-14 flex flex-col gap-4 border-home-border border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono text-home-subtle text-mkt-meta">
-            © {new Date().getFullYear()} {COMPANY.name} · {COMPANY.address}
+            © {new Date().getFullYear()} {COMPANY.name}{COMPANY.address ? ` · ${COMPANY.address}` : ""}
           </p>
           <div className="flex items-center gap-3">
             <span className="font-mono text-home-subtle text-mkt-meta">theme</span>

@@ -34,6 +34,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-/i;
 
 function MoreSettings({ current }: { current?: string }) {
   const links = [
+    { href: "/ops/settings?tab=advanced#settings-company", label: "Company profile" },
     { href: "/ops/settings/users", label: "Admin users & roles" },
     { href: "/ops/settings?tab=channels", label: "Channel providers", key: "channels" },
     { href: "/ops/settings/audit", label: "Audit log", key: "audit" },

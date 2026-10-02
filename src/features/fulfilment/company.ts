@@ -1,13 +1,15 @@
 /**
- * Buyer details printed on purchase orders. There is no company-profile
- * setting in the API yet (see docs/API-GAPS-FINANCE.md), so these come from
- * public env vars with the design's values as the fallback.
+ * The company as documents print it. The real values live in the backend's
+ * company profile (Settings -> All settings -> Company profile; read with
+ * getCompanyProfile() in company-profile.ts). These are only the fallback if
+ * that can't be read - deliberately blank, never invented: a receipt or PO
+ * must not show an address or TIN that isn't the business's.
  */
 export const COMPANY = {
-  name: process.env.NEXT_PUBLIC_COMPANY_NAME ?? "Ekatostore Ltd",
-  address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS ?? "14 Spintex Road, Accra, Ghana",
-  tin: process.env.NEXT_PUBLIC_COMPANY_TIN ?? "C0012948810",
-  email: process.env.NEXT_PUBLIC_COMPANY_EMAIL ?? "ops@ekatostore.co",
+  name: process.env.NEXT_PUBLIC_COMPANY_NAME || "Ekatostore",
+  address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS || "",
+  tin: process.env.NEXT_PUBLIC_COMPANY_TIN || "",
+  email: process.env.NEXT_PUBLIC_COMPANY_EMAIL || "",
 };
 
 /** Footer printed on every PO. */
