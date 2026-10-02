@@ -8,6 +8,8 @@ import { cn } from "@/lib/cn";
 import { campaignBadge, cardTail, currentBand, ghs, isOpen, progressTone, tierBands, unitsLeft, type Badge, type Tone, dayMonth } from "../campaign-math";
 import type { ShopCampaign } from "../types";
 
+import { SaveButton } from "./save-button";
+
 /* ───────── Clock ───────── */
 
 /**
@@ -181,11 +183,15 @@ export function CampaignTile({ campaign: c, serverNow, index = 0 }: { campaign: 
         <ProductImage campaign={c} className={cn("transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100", !open && "opacity-60 grayscale")} />
         <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">
           {open ? <LiveBadge campaign={c} serverNow={serverNow} style="clock" overlay /> : <Chip tone="neutral" overlay>Closed</Chip>}
-          {save ? (
-            <Chip tone="good" overlay dot={false} className="bg-success-solid text-on-solid ring-0">
-              Save {save.pct}%
-            </Chip>
-          ) : null}
+          <div className="flex items-start gap-1.5">
+            {save ? (
+              <Chip tone="good" overlay dot={false} className="bg-success-solid text-on-solid ring-0">
+                Save {save.pct}%
+              </Chip>
+            ) : null}
+            {/* Above the card's full-size link (z-[2]) so tapping it bookmarks instead of opening. */}
+            <SaveButton campaignId={c.id} nextPath={detailHref(c)} className="relative z-[2]" />
+          </div>
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
@@ -284,7 +290,10 @@ export function CampaignRow({ campaign: c, serverNow, index = 0, priceNote }: { 
               {c.product_title || c.title}
             </Link>
           </h3>
-          <LiveBadge campaign={c} serverNow={serverNow} style="clock" className="shrink-0" />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <LiveBadge campaign={c} serverNow={serverNow} style="clock" className="shrink-0" />
+            <SaveButton campaignId={c.id} nextPath={detailHref(c)} size="sm" className="relative z-[1] -my-1 bg-background-modal" />
+          </div>
         </div>
         <p className="mt-1 flex items-baseline gap-2">
           <span className="font-bold font-mono text-body-lg text-ink tabular-nums">{band ? ghs(band.price) : "-"}</span>

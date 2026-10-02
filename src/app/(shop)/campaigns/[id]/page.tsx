@@ -262,6 +262,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
 
         <div className="hidden lg:sticky lg:top-24 lg:flex lg:h-fit lg:flex-col lg:gap-4">
           <section aria-labelledby="title-d" className="flex flex-col gap-4 rounded-card border border-border-card bg-surface p-5">
+            <div className="flex items-start justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {reached ? (
                 <>
@@ -272,6 +273,12 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
                 <LiveBadge campaign={c} serverNow={serverNow} />
               )}
               <Chip tone="neutral" mono>{codeLabel(c)}</Chip>
+            </div>
+            {/* Desktop: the phone's photo overlay (share + save) is hidden here, so they live by the title. */}
+            <div className="flex shrink-0 gap-2">
+              <ShareSheet title={title} shareUrl={shareUrl} unitsToGo={left} priceLabel={band ? ghs(band.price) : undefined} wasPriceLabel={saves && retail ? retail.toLocaleString("en-GH") : undefined} closesLabel={closesPhrase(c.deadline, now)} refCode={me?.referral_code} campaignId={c.id} trigger="icon" />
+              <SaveButton campaignId={c.id} initialSavedId={savedMap.get(c.id) ?? null} isAuthed={signedIn} nextPath={`/campaigns/${c.id}`} className="border border-border-card" />
+            </div>
             </div>
             <h1 id="title-d" className="font-bold text-display lg:text-[1.375rem] text-ink leading-7">{title}</h1>
             <div>

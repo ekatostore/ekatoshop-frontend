@@ -16,6 +16,14 @@ interface SavedState {
   /** campaignId → saved-record id (needed for DELETE). */
   ids: Record<string, string>;
   pending: Record<string, boolean>;
+  /** Signed in? null until the first load answers (a 401 means signed out). */
+  authed: boolean | null;
+  /**
+   * Load the buyer's whole saved list once per visit (all pages - the API pages
+   * by 25). Called by the first SaveButton on a page, so list cards know what's
+   * saved without every page fetching it; pages without save buttons never ask.
+   */
+  ensureLoaded: () => Promise<void>;
   /** Seed from the server payload on first render of a list or detail page. */
   hydrate: (map: Record<string, string>) => void;
   isSaved: (campaignId: string) => boolean;
@@ -24,9 +32,34 @@ interface SavedState {
   toggle: (campaignId: string) => Promise<boolean>;
 }
 
+let loading: Promise<void> | null = null;
+
 export const useSavedStore = create<SavedState>((set, get) => ({
   ids: {},
   pending: {},
+  authed: null,
+
+  ensureLoaded: () => {
+    loading ??= (async () => {
+      const map: Record<string, string> = {};
+      try {
+        for (let page = 1; page <= 20; page += 1) {
+          const data = (await unwrap(api.GET("/api/v1/shop/saved/", { params: { query: { page } } }))) as {
+            results?: Array<{ id: string; campaign: string }>;
+            next?: string | null;
+          };
+          for (const row of data.results ?? []) map[row.campaign] = row.id;
+          if (!data.next) break;
+        }
+        set((s) => ({ authed: true, ids: { ...map, ...s.ids } }));
+      } catch (error) {
+        const status = (error as { status?: number }).status;
+        if (status === 401 || status === 403) set({ authed: false });
+        else loading = null;   // a network blip: let the next button try again
+      }
+    })();
+    return loading;
+  },
 
   hydrate: (map) => set((s) => ({ ids: { ...map, ...s.ids } })),
 
