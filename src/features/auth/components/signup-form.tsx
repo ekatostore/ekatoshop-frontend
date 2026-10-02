@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 
 import { Button, Callout, Checkbox, Field, Input, PasswordInput, PhoneInput } from "@/components/ui";
+import { trackEvent } from "@/lib/analytics";
 import { assessPassword, type PasswordPolicy } from "@/lib/auth/password";
 import { formatAsYouType, toE164 } from "@/lib/format/phone";
 
@@ -118,6 +119,7 @@ export function SignupForm({
       }
       const query = new URLSearchParams({ phone: e164, mode: "signup", resend: String(res.data.resendAvailableIn) });
       if (next !== "/") query.set("next", next);
+      trackEvent("Sign up started");   // account created, phone code sent (never the phone itself)
       router.push(`/verify?${query}`);
     });
   }

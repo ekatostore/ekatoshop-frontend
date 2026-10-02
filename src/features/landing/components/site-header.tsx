@@ -65,7 +65,7 @@ export function SiteHeader({ me, unread = 0 }: { me: CustomerMe | null; unread?:
               <Link href="/login" className="hidden h-10 items-center rounded-[10px] px-3.5 font-medium text-[14px] text-lp-ink hover:bg-lp-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-marigold-fill sm:inline-flex">
                 Sign in
               </Link>
-              <Link href="/signup" className="inline-flex h-10 items-center rounded-[10px] bg-lp-ink px-4 font-semibold text-[14px] text-lp-bg hover:bg-lp-ink/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-marigold-fill focus-visible:ring-offset-2 focus-visible:ring-offset-lp-bg">
+              <Link href="/signup" data-umami-event="Landing CTA" data-umami-event-place="header-signup" className="inline-flex h-10 items-center rounded-[10px] bg-lp-ink px-4 font-semibold text-[14px] text-lp-bg hover:bg-lp-ink/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-marigold-fill focus-visible:ring-offset-2 focus-visible:ring-offset-lp-bg">
                 Create account
               </Link>
             </>

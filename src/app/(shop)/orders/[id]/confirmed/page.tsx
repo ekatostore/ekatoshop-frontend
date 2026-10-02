@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { TrackOnce } from "@/components/analytics/track-once";
 import { getPublicConfig } from "@/features/auth/public-info";
 import { ConfirmingPoller } from "@/features/checkout/components/confirming-poller";
 import { ghs, moqReached, unitsLeft, dayMonth, closesPhrase } from "@/features/shop/campaign-math";
@@ -63,6 +64,8 @@ export default async function ConfirmedPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-3 pb-6">
+      {/* Analytics: one "Order paid" per order (revenue in GHS; no buyer details). */}
+      <TrackOnce id={`paid:${order.id}`} name="Order paid" data={{ revenue: total, currency: "GHS" }} />
       <div className="-mx-4 -mt-5 bg-nav px-6 pt-[calc(env(safe-area-inset-top)+2rem)] pb-7 text-center text-on-solid sm:mx-0 sm:mt-0 sm:rounded-card">
         <span className="eka-pop mx-auto grid size-16 place-items-center rounded-full bg-signal-good">
           <Check className="size-8" strokeWidth={3} aria-hidden />

@@ -42,6 +42,10 @@ services:
       # Optional: Sentry error reports (off while blank). The DSN is built into the
       # pages, so redeploy after setting it. The other three upload source maps
       # (readable stack traces); leave them blank to skip that.
+      # Optional: Umami Cloud visitor statistics (cookieless; off while blank).
+      # Built into the pages - redeploy after setting it.
+      - key: NEXT_PUBLIC_UMAMI_WEBSITE_ID
+        sync: false
       - key: NEXT_PUBLIC_SENTRY_DSN
         sync: false
       - key: SENTRY_ORG

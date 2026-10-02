@@ -15,10 +15,10 @@ export function ClosingCta() {
             <p className="mt-4 text-pretty text-[18px] text-on-solid/75 leading-[28px]">{c.body}</p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <CtaLink href={c.primary.href} variant="marigold">
+            <CtaLink href={c.primary.href} variant="marigold" track="closing-primary">
               {c.primary.label}
             </CtaLink>
-            <CtaLink href={c.secondary.href} variant="on-harbour">
+            <CtaLink href={c.secondary.href} variant="on-harbour" track="closing-secondary">
               {c.secondary.label}
             </CtaLink>
           </div>

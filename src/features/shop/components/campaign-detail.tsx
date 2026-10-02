@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { trafficChannel } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 
 import { currentBand, ghs, localQuote, maxQuantity, moqReached, split, tierBands, unitsLeft, deliveryLabel } from "../campaign-math";
@@ -27,7 +28,8 @@ function deviceId(): string {
 
 export function track(event: "campaign_view" | "detail_open" | "join_sheet_start" | "checkout_reached", campaignId: string) {
   const device = /android/i.test(navigator.userAgent) ? "android" : /iphone|ipad/i.test(navigator.userAgent) ? "ios" : "web";
-  const body = JSON.stringify({ event, campaign_id: campaignId, device_id: deviceId(), channel: "organic", device });
+  // Where this visit came from (utm_source, a ?ref= link, or the referring site) - first touch per session.
+  const body = JSON.stringify({ event, campaign_id: campaignId, device_id: deviceId(), channel: trafficChannel(), device });
   // Fire-and-forget; never blocks the page.
   void fetch("/api/v1/shop/events/", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => undefined);
 }

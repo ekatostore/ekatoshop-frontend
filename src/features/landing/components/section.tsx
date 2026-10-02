@@ -43,10 +43,12 @@ export function Section({
 }
 
 /** Primary / secondary calls to action, sized for thumbs. */
-export function CtaLink({ href, children, variant = "primary", className }: { href: string; children: ReactNode; variant?: "primary" | "secondary" | "marigold" | "on-harbour"; className?: string }) {
+export function CtaLink({ href, children, variant = "primary", className, track }: { href: string; children: ReactNode; variant?: "primary" | "secondary" | "marigold" | "on-harbour"; className?: string; /** Analytics: where this button sits (e.g. "hero-primary"). */ track?: string }) {
   return (
     <a
       href={href}
+      data-umami-event={track ? "Landing CTA" : undefined}
+      data-umami-event-place={track}
       className={cn(
         "inline-flex h-12 items-center justify-center gap-2 rounded-[10px] px-5 font-semibold text-[15px] transition-[background-color,border-color,transform] active:translate-y-px",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-marigold-fill focus-visible:ring-offset-2 focus-visible:ring-offset-lp-bg",

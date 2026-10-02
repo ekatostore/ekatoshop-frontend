@@ -19,8 +19,8 @@ export function Hero({ featured, serverNow }: { featured: ShopCampaign | null; s
           </h1>
           <p className="mt-6 max-w-[540px] text-pretty text-[18px] text-lp-muted leading-[28px] sm:text-[20px] sm:leading-[30px]">{h.lead}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <CtaLink href={h.primary.href}>{h.primary.label}</CtaLink>
-            <CtaLink href={h.secondary.href} variant="secondary">
+            <CtaLink href={h.primary.href} track="hero-primary">{h.primary.label}</CtaLink>
+            <CtaLink href={h.secondary.href} variant="secondary" track="hero-secondary">
               {h.secondary.label}
             </CtaLink>
           </div>

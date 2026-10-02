@@ -15,7 +15,7 @@ export function LiveRail({ campaigns, serverNow }: { campaigns: ShopCampaign[]; 
       title={c.title}
       lead={c.lead}
       aside={
-        <Link href="/live" className="shrink-0 font-semibold text-[15px] text-lp-ink underline decoration-lp-border-strong underline-offset-4 hover:decoration-lp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-marigold-fill">
+        <Link href="/live" data-umami-event="Landing CTA" data-umami-event-place="live-rail" className="shrink-0 font-semibold text-[15px] text-lp-ink underline decoration-lp-border-strong underline-offset-4 hover:decoration-lp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-marigold-fill">
           {c.all}
         </Link>
       }

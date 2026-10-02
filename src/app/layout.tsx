@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
+import { UmamiAnalytics } from "@/components/analytics/umami";
 import { OverflowReporter } from "@/components/dev/overflow-reporter";
 import { Toaster } from "@/components/ui/toaster";
 import { env } from "@/env";
@@ -50,6 +51,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           </QueryProvider>
         </ThemeProvider>
         <Toaster />
+        {env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && isProductionSite() ? (
+          <UmamiAnalytics websiteId={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} scriptUrl={env.NEXT_PUBLIC_UMAMI_SCRIPT_URL} />
+        ) : null}
         {process.env.NODE_ENV === "development" ? <OverflowReporter /> : null}
       </body>
     </html>

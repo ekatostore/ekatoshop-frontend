@@ -77,6 +77,8 @@ export function HeroTicket({ campaign, serverNow }: { campaign: ShopCampaign | n
       {campaign ? (
         <Link
           href={`/campaigns/${campaign.id}?join=1`}
+          data-umami-event="Landing CTA"
+          data-umami-event-place="hero-ticket"
           className="mt-4 flex h-11 items-center justify-center rounded-[10px] bg-lp-ink font-semibold text-[15px] text-lp-bg transition-colors hover:bg-lp-ink/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-marigold-fill focus-visible:ring-offset-2 focus-visible:ring-offset-lp-surface"
         >
           Join at {now ? ghs(now.price) : "the current price"}

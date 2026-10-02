@@ -9,7 +9,7 @@ import type { LegalDoc, LegalFacts } from "./types";
 export function privacyDoc(f: LegalFacts): LegalDoc {
   return {
     title: "Privacy policy",
-    updated: "2026-09-29",
+    updated: "2026-10-02",
     intro:
       "This policy explains what personal data Ekatostore collects, why, who we share it with, and the choices and rights you have. It applies to our website, app and support channels.",
     summary: [
@@ -73,6 +73,8 @@ export function privacyDoc(f: LegalFacts): LegalDoc {
               "SMS, WhatsApp and email providers, to send codes, order updates and messages you’ve agreed to.",
               "Cloudinary, which stores photos and files you upload.",
               "Google, if you choose to sign in with Google.",
+              "Umami, for anonymous visitor statistics: which pages are visited, where visits come from and which buttons are tapped. It uses no cookies, and we never send it your name, phone number, email or address.",
+              "Sentry, to find and fix errors in our website and app. Error reports include technical details such as the page and browser; we’ve turned off collection of form contents, cookies and account details.",
               "Cloud hosting and infrastructure providers that run our servers and databases.",
               "Delivery partners, who receive the recipient name, phone number and address needed to deliver your order.",
               "Authorities such as the Ghana Revenue Authority, customs or the police, when the law requires it or to protect people from harm.",
@@ -100,6 +102,7 @@ export function privacyDoc(f: LegalFacts): LegalDoc {
             ],
           },
           "We don’t use advertising cookies. Blocking our sign-in cookie will stop you staying signed in.",
+          "We count visits with Umami, which doesn’t use cookies or identify you. If your browser sends a “Do Not Track” signal, we don’t count your visits at all.",
         ],
       },
       {

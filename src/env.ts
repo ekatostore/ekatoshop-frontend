@@ -10,10 +10,7 @@ export const env = createEnv({
   server: {
     // Must start with http:// or https:// - a bare "ekatostore-api:10000" parses as a URL
     // with the made-up scheme "ekatostore-api:", and every backend call would then fail.
-    API_BASE_URL: z.url({
-      protocol: /^https?$/,
-      error: "API_BASE_URL must start with http:// or https:// (e.g. http://ekatostore-api:10000).",
-    }),
+    API_BASE_URL: z.url({ protocol: /^https?$/, error: "API_BASE_URL must start with http:// or https:// (e.g. http://ekatostore-api:10000)." }),
     API_SCHEMA_URL: z.url().optional(),
     CUSTOMER_SESSION_MAX_AGE_DAYS: z.coerce.number().int().positive().default(30),
     /** Proxies in front of Next that append to X-Forwarded-For (see lib/api/client-ip). */
@@ -24,21 +21,18 @@ export const env = createEnv({
     NEXT_PUBLIC_APP_URL: z.url(),
     /** Whose IP-geolocation data the backend uses - decides the attribution line. */
     NEXT_PUBLIC_GEOIP_ATTRIBUTION: z.enum(["dbip", "maxmind", "none"]).default("dbip"),
+    /** Umami Cloud website ID; analytics is off while blank. */
+    NEXT_PUBLIC_UMAMI_WEBSITE_ID: z.string().optional(),
+    NEXT_PUBLIC_UMAMI_SCRIPT_URL: z.string().url().default("https://cloud.umami.is/script.js"),
     /**
      * Support contacts for signed-out buyers ("Chat with support", "Get help
      * signing in"). Fallbacks until the backend serves GET shop/config/ (gap C7).
      * WhatsApp in international digits, e.g. 233245517788.
      */
-    NEXT_PUBLIC_SUPPORT_WHATSAPP: z
-      .string()
-      .regex(/^\d{8,15}$/)
-      .optional(),
+    NEXT_PUBLIC_SUPPORT_WHATSAPP: z.string().regex(/^\d{8,15}$/).optional(),
     NEXT_PUBLIC_SUPPORT_EMAIL: z.email().optional(),
     /** Support phone for "Call …" buttons, digits with country code (e.g. 233302901188). */
-    NEXT_PUBLIC_SUPPORT_PHONE: z
-      .string()
-      .regex(/^\d{8,15}$/)
-      .optional(),
+    NEXT_PUBLIC_SUPPORT_PHONE: z.string().regex(/^\d{8,15}$/).optional(),
     /** Public group-buy terms page. The link is plain text until it's set. */
     NEXT_PUBLIC_TERMS_URL: z.url().optional(),
     /** Paystack "Pay with Transfer" in checkout. Turn on once Paystack enables it for the Ghana account. */
@@ -57,6 +51,8 @@ export const env = createEnv({
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_GEOIP_ATTRIBUTION: process.env.NEXT_PUBLIC_GEOIP_ATTRIBUTION,
+    NEXT_PUBLIC_UMAMI_WEBSITE_ID: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID,
+    NEXT_PUBLIC_UMAMI_SCRIPT_URL: process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL,
     NEXT_PUBLIC_SUPPORT_WHATSAPP: process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP,
     NEXT_PUBLIC_SUPPORT_EMAIL: process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
     NEXT_PUBLIC_SUPPORT_PHONE: process.env.NEXT_PUBLIC_SUPPORT_PHONE,

@@ -4,6 +4,7 @@ import { Check, FileText, Link2, Share2 } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui";
+import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 
 import { Sheet } from "./sheet";
@@ -68,6 +69,7 @@ export function ShareSheet({
   async function shareFlier() {
     if (!flierUrl || flierBusy) return;
     setFlierBusy(true);
+    trackEvent("Share", { method: "flier" });
     try {
       const res = await fetch(flierUrl);
       if (res.ok) {
@@ -100,6 +102,7 @@ export function ShareSheet({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(what);
+      trackEvent("Share", { method: what === "message" ? "copy-message" : "copy-link" });
       window.setTimeout(() => setCopied(null), 1600);
     } catch {
       /* clipboard blocked - the text is on screen to select */
@@ -111,6 +114,7 @@ export function ShareSheet({
     if (trigger === "icon" && typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title, text: message, url: link });
+        trackEvent("Share", { method: "native" });
         return;
       } catch {
         /* cancelled */
@@ -150,7 +154,7 @@ export function ShareSheet({
           </div>
 
           <div className="grid grid-cols-4 gap-2.5">
-            <a href={`https://wa.me/?text=${encodeURIComponent(full)}`} target="_blank" rel="noreferrer" className={tile}>
+            <a href={`https://wa.me/?text=${encodeURIComponent(full)}`} target="_blank" rel="noreferrer" className={tile} onClick={() => trackEvent("Share", { method: "whatsapp" })}>
               <span className={cn(box, "bg-callout-success text-signal-good")}>WA</span>
               <span className="text-caption text-secondary-text">WhatsApp</span>
             </a>
