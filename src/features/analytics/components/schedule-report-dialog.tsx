@@ -235,7 +235,7 @@ export function ScheduleReportDialog({
                       setAdding(false);
                     }
                   }}
-                  placeholder="name@ekatostore.co"
+                  placeholder="name@ekatostore.com"
                   aria-label="Recipient email"
                   className="h-7 w-52 rounded-chip border border-accent px-3 text-body-sm text-ink outline-none"
                 />

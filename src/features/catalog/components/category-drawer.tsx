@@ -12,6 +12,15 @@ import { deleteCategory, saveCategory } from "../actions";
 import { dutyLabel } from "../format";
 import type { Category, DutyClass } from "../types";
 
+/** "ekatostore.com" (the live site's host), shown before a category's web address. */
+const siteHost = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://ekatostore.com").host;
+  } catch {
+    return "ekatostore.com";
+  }
+})();
+
 /**
  * Edit category (wireframe 28): name, parent, duty class, icon/cover,
  * visibility. Delete is blocked while products still use the category.
@@ -202,7 +211,7 @@ export function CategoryDrawer({
           >
             {(f) => (
               <div className="flex min-w-0 items-center gap-1.5">
-                <span className="shrink-0 text-body text-secondary-text">ekatostore.co/categories/</span>
+                <span className="shrink-0 text-body text-secondary-text">{siteHost}/categories/</span>
                 <Input
                   {...f}
                   value={slug}

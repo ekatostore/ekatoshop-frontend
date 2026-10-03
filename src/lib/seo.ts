@@ -13,7 +13,8 @@ export const SITE_LOCALE = "en_GH";
 export const DEFAULT_DESCRIPTION =
   "Buy phones, laptops and appliances in Ghana at import prices by joining a group buy. Duty included, pay with MoMo or card, and get a full refund if the group doesn’t fill.";
 
-const PRODUCTION_HOSTS = new Set(["ekatostore.co", "www.ekatostore.co"]);
+// The live site: ekatostore.com (ekatostore.co, the previous domain, redirects to it).
+const PRODUCTION_HOSTS = new Set(["ekatostore.com", "www.ekatostore.com", "ekatostore.co", "www.ekatostore.co"]);
 
 export function siteUrl(): string {
   return env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");

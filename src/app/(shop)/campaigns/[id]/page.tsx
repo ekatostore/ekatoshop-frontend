@@ -98,8 +98,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
     signedIn ? getCustomerMe() : Promise.resolve(null),
   ]);
   const region = (addresses.find((a) => a.is_default) ?? addresses[0])?.region ?? null;
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "ekatostore.co"}`;
-  // Short link as in the share design: ekatostore.co/c/2041.
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "ekatostore.com"}`;
+  // Short link as in the share design: ekatostore.com/c/2041.
   const shareUrl = /^\d+$/.test(campaign.code) ? `${origin}/c/${campaign.code}` : `${origin}/campaigns/${campaign.id}`;
 
   const c = campaign;

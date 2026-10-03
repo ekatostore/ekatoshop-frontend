@@ -33,7 +33,7 @@ export const SAMPLE_VALUES: Record<string, string> = {
   product: "Silver Crest 5.5L Air Fryer",
   campaign: "Silver Crest 5.5L Air Fryer",
   eta: "24 Oct",
-  link: "ekatostore.co/o/10388",
+  link: "ekatostore.com/o/10388",
   order_code: "KG-10388",
   amount: "₵4,330",
   reference: "RF-2210",

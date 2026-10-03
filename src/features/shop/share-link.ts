@@ -1,5 +1,5 @@
 /**
- * Short share links: `ekatostore.co/c/2044-hp-250-g9` (CampaignAdmin.share_url).
+ * Short share links: `ekatostore.com/c/2044-hp-250-g9` (CampaignAdmin.share_url).
  * The number is the campaign code's digits (CMP-2044 → 2044); the rest is a
  * readable slug that the resolver ignores, so renaming a campaign never
  * breaks a link already posted in WhatsApp.

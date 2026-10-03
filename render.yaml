@@ -20,8 +20,8 @@ services:
       - key: API_BASE_URL
         sync: false
       - key: NEXT_PUBLIC_APP_URL
-        value: https://ekatostore.co
-      # Render's proxy is the one hop in front of Next (keep ekatostore.co's DNS
+        value: https://ekatostore.com
+      # Render's proxy is the one hop in front of Next (keep ekatostore.com's DNS
       # "DNS only" if it's on Cloudflare - a Cloudflare proxy would add a second hop).
       - key: TRUSTED_PROXY_HOPS
         value: "1"

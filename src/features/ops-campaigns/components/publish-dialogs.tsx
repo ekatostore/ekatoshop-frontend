@@ -166,7 +166,7 @@ export function CampaignLiveDialog({
   campaignId: string;
   code: string;
   title: string;
-  /** CampaignAdmin.share_url, e.g. https://ekatostore.co/c/2044-hp-250-g9. */
+  /** CampaignAdmin.share_url, e.g. https://ekatostore.com/c/2044-hp-250-g9. */
   shareUrl?: string;
   /** Counts from the publish response; null/absent = no broadcast was sent. */
   broadcast?: BroadcastCounts | null;

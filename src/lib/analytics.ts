@@ -39,7 +39,7 @@ export function cleanUrl(url: string, origin: string): string | null {
 
 /** Umami's data-before-send hook: clean the page and referrer, or drop the hit. */
 export function beforeSend(_type: string, payload: { url?: string; referrer?: string } & Record<string, unknown>) {
-  const origin = typeof window === "undefined" ? "https://ekatostore.co" : window.location.origin;
+  const origin = typeof window === "undefined" ? "https://ekatostore.com" : window.location.origin;
   if (payload.url) {
     const url = cleanUrl(payload.url, origin);
     if (url === null) return null;

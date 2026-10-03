@@ -27,7 +27,7 @@ function withRef(url: string, code?: string | null): string {
   }
 }
 
-/** "ekatostore.co/c/2041" - readable in the message; the real link keeps the scheme. */
+/** "ekatostore.com/c/2041" - readable in the message; the real link keeps the scheme. */
 const display = (url: string) => url.replace(/^https?:\/\//, "").replace(/\?.*$/, "");
 
 export function ShareSheet({

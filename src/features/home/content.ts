@@ -66,7 +66,7 @@ export const HOME: HomeContent = {
     ],
   },
   board: {
-    url: "ekatostore.co/live",
+    url: "ekatostore.com/live",
     footnote: ["Example data", "Prices in GHS, duty included"],
     rows: [
       { id: "2041", name: "14-inch laptop", glyph: "laptop", spec: "Core i5 · 8 GB · 512 GB", category: "Laptops", shopPrice: 5600, committed: 78, target: 100, closesInHours: 14, tiers: laptopTiers },

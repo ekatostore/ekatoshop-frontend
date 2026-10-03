@@ -59,7 +59,7 @@ export default async function ConfirmedPage({ params }: { params: Promise<{ id: 
   const paidLine = paidWith(pay);
   const cancelBy = extras.can_cancel_until ?? campaign?.deadline ?? null;
   const serverNow = new Date().toISOString();
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "ekatostore.co"}`;
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "ekatostore.com"}`;
   const shareUrl = campaign ? (/^\d+$/.test(campaign.code) ? `${origin}/c/${campaign.code}` : `${origin}/campaigns/${campaign.id}`) : origin;
 
   return (

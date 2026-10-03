@@ -27,7 +27,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   const now = new Date(serverNow);
   const items = filterFeed(feed, filter);
   const anyUnread = items.some((i) => i.read_at === null);
-  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "ekatostore.co"}`;
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "ekatostore.com"}`;
   const joined = referrals?.joined_count ?? referrals?.referrals.length ?? 0;
   const credit = referrals ? Number(referrals.credit_earned) : 0;
 

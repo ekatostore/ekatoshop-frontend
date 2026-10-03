@@ -42,7 +42,7 @@ export function proxy(request: NextRequest): NextResponse {
 function route(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
 
-  // 0 - Everyone on the real address: *.onrender.com -> https://ekatostore.co (same path).
+  // 0 - Everyone on the real address: *.onrender.com and the old ekatostore.co -> https://ekatostore.com (same path).
   const canonical = canonicalRedirect(
     request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
     pathname,

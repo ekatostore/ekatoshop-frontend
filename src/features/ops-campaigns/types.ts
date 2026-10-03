@@ -64,7 +64,7 @@ export interface CampaignAdmin {
   participants_count: number;
   /** The tier the next buyer pays; null/empty when the campaign has no tiers. */
   current_tier: CurrentTier | null;
-  /** Short public link, e.g. https://ekatostore.co/c/2044-hp-250-g9. */
+  /** Short public link, e.g. https://ekatostore.com/c/2044-hp-250-g9. */
   share_url: string;
   /** Launch broadcast counts per channel - filled on the publish response only. */
   broadcast: BroadcastCounts | null;

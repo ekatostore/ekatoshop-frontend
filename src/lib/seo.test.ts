@@ -35,3 +35,12 @@ describe("seo basics", () => {
     expect(jsonLd({ name: "</script><b>" }).__html).not.toContain("</script>");
   });
 });
+
+describe("the live site moved to ekatostore.com", () => {
+  it("indexes ekatostore.com as the live site", async () => {
+    env.NEXT_PUBLIC_APP_URL = "https://ekatostore.com";
+    const { isProductionSite, absoluteUrl } = await import("./seo");
+    expect(isProductionSite()).toBe(true);
+    expect(absoluteUrl("/live")).toBe("https://ekatostore.com/live");
+  });
+});

@@ -1,12 +1,13 @@
 /**
  * Links to our own site, made environment-proof. Settings (like the company
  * terms URL) are often saved as absolute production addresses - 
- * "https://ekatostore.co/terms" - which would send a developer on localhost
+ * "https://ekatostore.com/terms" - which would send a developer on localhost
  * (or a preview deploy) to the live site. Own-domain URLs become relative
  * paths, so they open on whatever environment you're in; anything else
  * (another site, a Google Doc) is left as it is.
  */
-const OWN_HOSTS = new Set(["ekatostore.co", "www.ekatostore.co"]);
+// Ours: ekatostore.com, plus the previous ekatostore.co (old links in settings still count).
+const OWN_HOSTS = new Set(["ekatostore.com", "www.ekatostore.com", "ekatostore.co", "www.ekatostore.co"]);
 
 export function ownSiteHref(url: string | null | undefined, appUrl?: string | null): string | null {
   const raw = (url ?? "").trim();
