@@ -1,34 +1,31 @@
-import Link from "next/link";
-
 import { PathAwareNotFound } from "@/components/not-found/path-aware-not-found";
-import { Wordmark } from "@/features/home/components/logo";
+import { getPublicConfig } from "@/features/auth/public-info";
+import { SiteFooter } from "@/features/landing/components/site-footer";
+import { SiteHeader } from "@/features/landing/components/site-header";
+import { getCustomerMe } from "@/features/shop/customer-session";
+import { fetchUnreadCount } from "@/features/shop/server";
 
 export const metadata = { title: "Page not found", robots: { index: false, follow: true } };
 
 /**
- * Any address that doesn't exist. Has no shop or Ops layout around it, so it
- * brings its own slim header and footer. Staff addresses (/ops/...) get Ops links.
+ * Any address that doesn't exist: the landing page's own header and footer
+ * around the 404 design, so it feels like part of the site. Each piece of data
+ * falls back quietly - a 404 page must never fail itself. Staff addresses
+ * (/ops/...) get Ops links.
  */
-export default function NotFound() {
+export default async function NotFound() {
+  const [me, unread, config] = await Promise.all([
+    getCustomerMe().catch(() => null),
+    fetchUnreadCount().catch(() => 0),
+    getPublicConfig().catch(() => null),
+  ]);
   return (
-    <div className="flex min-h-dvh flex-col bg-background-modal">
-      <header className="border-border-card border-b bg-surface">
-        <div className="mx-auto flex h-16 w-full max-w-desktop-frame items-center justify-between gap-4 px-4 lg:px-6">
-          <Link href="/" aria-label="Ekatostore home" className="text-ink">
-            <Wordmark className="text-[1.0625rem]" />
-          </Link>
-          <Link href="/live" className="font-semibold text-accent text-body hover:underline">
-            Browse group buys
-          </Link>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-desktop-frame flex-1 px-4 py-6 lg:px-6">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-lp-bg text-lp-ink">
+      <SiteHeader me={me} unread={unread} />
+      <main className="flex-1 px-4 pt-6 pb-14 sm:px-6 lg:pt-10 lg:pb-20">
         <PathAwareNotFound />
       </main>
-      <footer className="border-border-card border-t px-4 py-5 text-center text-caption text-muted">
-        © {new Date().getFullYear()} Ekatostore ·{" "}
-        <Link href="/support" className="hover:text-ink hover:underline">Help & support</Link>
-      </footer>
+      <SiteFooter config={config} me={me} />
     </div>
   );
 }
