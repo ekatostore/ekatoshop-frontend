@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { Button, Callout, Field, Input, RadioCards, Select } from "@/components/ui";
 import { formatPesewasWhole } from "@/lib/format/money";
 
@@ -76,7 +77,7 @@ export function PlaceOrderForm({
         <div className="min-w-0">
           <p className="text-caption text-secondary-text">
             <Link href={`/ops/customers/${customer.id}`} className="hover:text-ink hover:underline">
-              ← {customer.name}
+              <LinkArrow back />{customer.name}
             </Link>
           </p>
           <h1 className="font-bold text-heading text-ink">Place order for {customer.name}</h1>

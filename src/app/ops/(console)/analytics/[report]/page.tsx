@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { PagePanel } from "@/components/ui";
 import { buttonVariants } from "@/components/ui/variants";
 import { FunnelReportView } from "@/features/analytics/components/funnel-report-view";
@@ -60,7 +61,7 @@ export default async function OpsReportPage({
     return (
       <div className="flex flex-col gap-3">
         <Link href="/ops/analytics" className="px-1 text-caption text-secondary-text hover:text-ink">
-          ← Analytics
+          <LinkArrow back />Analytics
         </Link>
         <PagePanel title={REPORT_TITLES[report as ReportSlug]}>
           <div className="rounded-card border border-border-card bg-surface px-5 py-8 text-center">
@@ -82,7 +83,7 @@ export default async function OpsReportPage({
   return (
     <div className="flex flex-col gap-3">
       <Link href="/ops/analytics" className="px-1 text-caption text-secondary-text hover:text-ink">
-        ← Analytics
+        <LinkArrow back />Analytics
       </Link>
       <PagePanel
         title={data.slug === "conversion" ? REPORT_TITLES.conversion : data.title}

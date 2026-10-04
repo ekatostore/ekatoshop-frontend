@@ -1,6 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { MobileRow, MobileRows } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
@@ -87,7 +88,7 @@ export function FunnelReportView({ report, compareLabel }: { report: FunnelRepor
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="font-bold text-title text-ink">Conversion by campaign</h2>
             <Link href={report.by_campaign[0] ? `/ops/campaigns/${report.by_campaign[0].id}` : "/ops/campaigns"} className="font-semibold text-accent text-body hover:underline">
-              Open campaign →
+              Open campaign<LinkArrow />
             </Link>
           </div>
           {report.by_campaign.length === 0 ? (

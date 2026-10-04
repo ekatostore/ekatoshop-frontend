@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { PagePanel } from "@/components/ui";
 import { can, canMoveMoney } from "@/features/auth/permissions";
 import { getCatalogLookups, listDutyClasses, listFxRates } from "@/features/catalog/queries";
@@ -102,7 +103,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     return (
       <div className="flex flex-col gap-3">
         <Link href="/ops/settings" className="px-1 text-caption text-secondary-text hover:text-ink">
-          ← Settings
+          <LinkArrow back />Settings
         </Link>
         <PagePanel title={title}>{body}</PagePanel>
         <MoreSettings current={raw} />

@@ -2,6 +2,7 @@ import { differenceInSeconds, parseISO } from "date-fns";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { Avatar } from "@/components/ui";
 import { buttonVariants } from "@/components/ui/variants";
 import type { CustomerDetail } from "@/features/crm/types";
@@ -186,7 +187,7 @@ export function BuyerCard({ order, customer }: { order: AdminOrder; customer: Cu
           href={`/ops/customers/${order.customer}`}
           className="mt-3 inline-block font-semibold text-body text-accent hover:underline"
         >
-          Open customer profile →
+          Open customer profile<LinkArrow />
         </Link>
       ) : null}
     </Panel>
@@ -221,7 +222,7 @@ export function CampaignContextCard({ campaign, now }: { campaign: CampaignAdmin
         href={`/ops/campaigns/${campaign.id}`}
         className="mt-3 inline-block font-semibold text-body text-accent hover:underline"
       >
-        Open campaign →
+        Open campaign<LinkArrow />
       </Link>
     </Panel>
   );

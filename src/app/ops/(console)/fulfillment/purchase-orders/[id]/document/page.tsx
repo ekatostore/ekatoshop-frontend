@@ -2,6 +2,7 @@ import { format, parseISO } from "date-fns";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { getSupplier } from "@/features/catalog/queries";
 import { PO_FOOTER } from "@/features/fulfilment/company";
 import { getCompanyProfile } from "@/features/fulfilment/company-profile";
@@ -37,7 +38,7 @@ export default async function PurchaseOrderDocumentPage({ params }: { params: Pr
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4 print:max-w-none">
       <Link href={`/ops/fulfillment?po=${po.id}`} className="text-caption text-secondary-text hover:text-ink print:hidden">
-        ← Purchase orders
+        <LinkArrow back />Purchase orders
       </Link>
 
       <article className="rounded-card border border-border-card bg-surface px-5 py-6 sm:px-8 sm:py-8 print:border-0 print:p-0">

@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { applyCatalog, catalogHref, parseCatalogQuery, STATUS_LABEL, toggleStatus, type CatalogQuery } from "@/features/shop/catalog";
 import { FilterSheetButton, SortSelect } from "@/features/shop/components/catalog-controls";
 import { FilterPanel, SidebarCard } from "@/features/shop/components/catalog-filters";
@@ -50,7 +51,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <p className="font-bold text-body-lg text-ink">{result.total ? "Nothing else matches those filters" : "Nothing matches those filters"}</p>
       {hint ? <p className="text-body text-secondary-text">Clear “{hint.label}” to see {hint.n} more{query.q ? ` ${query.q}` : ""} campaign{hint.n === 1 ? "" : "s"}.</p> : null}
       {active.length ? <Link href={clearHref} className="mt-1 inline-flex h-11 w-full items-center justify-center rounded-btn border-2 border-ink font-semibold text-body-lg text-ink">Clear filters</Link> : null}
-      <Link href={requestHref} className="mt-1 font-semibold text-accent text-body">Request this product instead →</Link>
+      <Link href={requestHref} className="mt-1 font-semibold text-accent text-body">Request this product instead<LinkArrow /></Link>
     </div>
   );
 

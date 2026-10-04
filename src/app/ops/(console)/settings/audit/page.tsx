@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { Callout, PageLinks, PagePanel } from "@/components/ui";
 import { guardArea } from "@/features/ops/guard";
 import { SYSTEM_ACTOR } from "@/features/platform/audit-format";
@@ -64,7 +65,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
   return (
     <div className="flex flex-col gap-3">
       <Link href="/ops/settings" className="px-1 text-caption text-secondary-text hover:text-ink">
-        ← Settings
+        <LinkArrow back />Settings
       </Link>
       <PagePanel
         title="Audit log"

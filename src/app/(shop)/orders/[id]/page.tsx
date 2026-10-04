@@ -2,6 +2,7 @@ import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { InfoNote, Panel, SegmentBar, Thumb, VStepper } from "@/features/account/components/ui";
 import { fetchOrderX, fetchRefunds, fetchTrackingX } from "@/features/account/server";
 import { getPublicConfig } from "@/features/auth/public-info";
@@ -222,7 +223,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <Panel className="hidden lg:block" title="Order timeline" index={0}>
             <SegmentBar steps={steps} />
             {note ? <InfoNote className="mt-5">{note}</InfoNote> : null}
-            {shipped ? <Link href={`/orders/${o.id}/tracking`} className="mt-4 inline-block font-semibold text-accent text-body hover:underline">View shipment tracking →</Link> : null}
+            {shipped ? <Link href={`/orders/${o.id}/tracking`} className="mt-4 inline-block font-semibold text-accent text-body hover:underline">View shipment tracking<LinkArrow /></Link> : null}
           </Panel>
 
           <Panel className="hidden overflow-hidden p-0 lg:block lg:p-0" index={1}>

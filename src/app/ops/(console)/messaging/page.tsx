@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { PageLinks, PagePanel } from "@/components/ui";
 import { can } from "@/features/auth/permissions";
 import { LogPanel } from "@/features/messaging/components/log-panel";
@@ -46,7 +47,7 @@ export default async function MessagingPage({ searchParams }: { searchParams: Pr
     return (
       <div className="flex flex-col gap-3">
         <Link href="/ops/messaging" className="px-1 text-caption text-secondary-text hover:text-ink">
-          ← Templates
+          <LinkArrow back />Templates
         </Link>
         <PagePanel title="Send log">
           <LogPanel rows={data.results} canDrain={canEdit} />
@@ -69,7 +70,7 @@ export default async function MessagingPage({ searchParams }: { searchParams: Pr
         </div>
       </PagePanel>
       <Link href="/ops/messaging?tab=log" className="px-1 text-body text-accent hover:underline">
-        Send log →
+        Send log<LinkArrow />
       </Link>
     </div>
   );

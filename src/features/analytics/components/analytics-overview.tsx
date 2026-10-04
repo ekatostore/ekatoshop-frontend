@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { KpiCard, KpiGrid } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
@@ -43,7 +44,7 @@ export function AnalyticsOverviewView({ data }: { data: AnalyticsOverview }) {
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="font-bold text-title text-ink">Commitment funnel</h2>
             <Link href="/ops/analytics/conversion" className="text-body text-accent hover:underline">
-              Details →
+              Details<LinkArrow />
             </Link>
           </div>
           {data.funnel.length === 0 ? (

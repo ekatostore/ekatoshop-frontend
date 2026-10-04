@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { Avatar } from "@/components/ui";
 import { AddressesCard, NotifPrefsCard, PaymentMethodsCard, SignOutButton } from "@/features/account/components/account-cards";
 import { ProfileForm } from "@/features/account/components/profile-form";
@@ -88,7 +89,10 @@ export default async function AccountPage() {
               <li key={l.href} className={cn(i > 0 && "border-border-hairline border-t")}>
                 <Link href={l.href} className="flex items-center justify-between px-4 py-3.5 active:bg-background-modal">
                   <span className="font-semibold text-body text-ink">{l.label}</span>
-                  <span className={cn("font-mono text-body text-secondary-text", l.tone && l.value ? l.tone : "")}>{l.value} →</span>
+                  <span className={cn("inline-flex items-center font-mono text-body text-secondary-text", l.tone && l.value ? l.tone : "")}>
+                    {l.value}
+                    <LinkArrow className="text-muted" />
+                  </span>
                 </Link>
               </li>
             ))}

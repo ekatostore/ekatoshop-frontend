@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { KpiCard, KpiGrid, LinkTabs, PageHeader, PageLinks, PagePanel } from "@/components/ui";
 import { can, canMoveMoney } from "@/features/auth/permissions";
 import { getFinancialSummary } from "@/features/ops-ledger/queries";
@@ -46,7 +47,7 @@ export default async function RefundsPage({
     return (
       <div className="flex flex-col gap-5">
         <Link href="/ops/money" className="text-caption text-secondary-text hover:text-ink">
-          ← Refunds
+          <LinkArrow back />Refunds
         </Link>
         <PageHeader title="Transfers & sweeps" actions={<MoneyActions tab="transfers" canMoney={canMoney} />} />
         <MoneyControls tab="transfers" />

@@ -2,6 +2,7 @@ import { format, parseISO } from "date-fns";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { LinkArrow } from "@/components/ui/link-arrow";
 import { Avatar, MobileRow, MobileRows, Pill } from "@/components/ui";
 import type { NotificationLog } from "@/features/messaging/types";
 import { refundPill } from "@/features/ops-money/format";
@@ -62,7 +63,7 @@ export function OrderHistory({ orders, allHref }: { orders: AdminOrder[]; allHre
       title="Order history"
       action={
         <Link href={allHref} className="font-semibold text-accent text-body hover:underline">
-          Open master orders →
+          Open master orders<LinkArrow />
         </Link>
       }
     >
