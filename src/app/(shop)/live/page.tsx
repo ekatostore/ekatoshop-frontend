@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Search } from "lucide-react";
 import Link from "next/link";
 
+import { Wordmark } from "@/features/home/components/logo";
 import { applyCatalog, catalogHref, parseCatalogQuery } from "@/features/shop/catalog";
 import { ghs } from "@/features/shop/campaign-math";
 import { SortSelect } from "@/features/shop/components/catalog-controls";
@@ -44,7 +45,7 @@ export default async function LiveFeedPage({ searchParams }: { searchParams: Pro
       {/* Phone header: brand + (signed in) your money at a glance */}
       <div className="-mx-4 -mt-5 mb-1 bg-nav px-4 pt-[calc(env(safe-area-inset-top)+0.9rem)] pb-4 text-on-solid lg:hidden">
         <div className="flex items-center justify-between">
-          <p className="font-bold text-heading">Ekatostore</p>
+          <Wordmark className="text-heading" />
           <div className="flex gap-2">
             <Link href="/search" aria-label="Search" className="grid size-9 place-items-center rounded-btn bg-on-solid/10"><Search className="size-4" aria-hidden /></Link>
             <NotificationBell unread={unread} className="size-9 bg-on-solid/10 [&>span]:ring-nav" />

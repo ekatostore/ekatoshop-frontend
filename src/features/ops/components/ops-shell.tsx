@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
+import { LogoMark } from "@/features/home/components/logo";
 import { GlobalSearch } from "@/features/search/components/global-search";
 import { cn } from "@/lib/cn";
 import { useUiStore } from "@/stores";
@@ -64,9 +65,13 @@ export function OpsShell({
   const brand = (
     <Link
       href="/ops"
-      className="rounded-input px-3 text-title font-bold text-on-solid focus-visible:outline-on-solid/60"
+      aria-label="Ekatostore Ops home"
+      className="inline-flex items-center gap-2 rounded-input px-3 text-title font-bold text-on-solid focus-visible:outline-on-solid/60"
     >
-      <span className="text-[#f2b234]">Ekato</span>store
+      <LogoMark className="size-[1.375rem] shrink-0" />
+      <span>
+        <span className="text-[#f2b234]">Ekato</span>store
+      </span>
     </Link>
   );
 

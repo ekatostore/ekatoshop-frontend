@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Wordmark } from "@/features/home/components/logo";
 import { UserMenu } from "@/components/nav/user-menu";
 import { cn } from "@/lib/cn";
 
@@ -32,8 +33,8 @@ export function ShopHeader({ me, unread = 0 }: { me: CustomerMe | null; unread?:
   return (
     <header className={cn("sticky top-0 z-40 border-border-hairline border-b bg-surface pt-safe", ownMobile && "hidden lg:block")}>
       <div className="mx-auto flex h-14 max-w-desktop-frame items-center gap-2 px-4 lg:h-[4.25rem] lg:gap-3 lg:px-6">
-        <Link href="/" className="font-bold text-ink text-title lg:mr-4">
-          Ekatostore
+        <Link href="/" aria-label="Ekatostore home" className="text-ink text-title lg:mr-4">
+          <Wordmark />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV.map((n) => {
