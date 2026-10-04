@@ -74,6 +74,12 @@ const num = (v: unknown): number | null => {
   return typeof n === "number" && Number.isFinite(n) ? n : null;
 };
 
+/** How many group buys are live right now (the phone tab bar's green dot on Live); null if unknown. */
+export async function getLiveCount(): Promise<number | null> {
+  const raw = await publicGet<Record<string, unknown>>("/api/v1/shop/stats/").catch(() => null);
+  return raw ? num(raw.live_campaigns) : null;
+}
+
 export async function getPublicStats(): Promise<PublicStats | null> {
   const raw = await publicGet<Record<string, unknown>>("/api/v1/shop/stats/");
   if (!raw) return null;

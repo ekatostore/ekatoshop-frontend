@@ -81,7 +81,7 @@ export function SiteFooter({
   ];
 
   return (
-    <footer className="border-lp-border border-t bg-lp-surface/60 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <footer className="border-lp-border border-t bg-lp-surface/60 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       {/* Brand + contacts | links. The links grid sizes itself from however many
           columns there are (Categories only appears with live group buys), so on
           tablet and desktop they always share one row. */}

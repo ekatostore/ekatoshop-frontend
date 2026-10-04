@@ -68,6 +68,11 @@ html, body { overflow-x: clip; }
   --c-muted: #8494ab;
   --c-accent: #1d4ed8;
   --c-surface: #ffffff;
+  /* Phone tab bar (shop): active pill = navy + gold icon in light, gold + navy in dark. */
+  --c-tab-pill: #0f1c33;
+  --c-tab-pill-fg: #f2b233;
+  --c-tab-label: #0f1c33;
+  --c-tab-shadow: 0 12px 32px -12px rgb(15 28 51 / 0.35), 0 2px 6px rgb(15 28 51 / 0.06);
   --c-bg-mobile: #f6f8fb;
   --c-bg-desktop: #f4f6f9;
   --c-bg-modal: #eef1f5;
@@ -154,6 +159,10 @@ html, body { overflow-x: clip; }
   --c-muted: #6c7c96;
   --c-accent: #6ea0ff;
   --c-surface: #131a26;
+  --c-tab-pill: #f2b233;
+  --c-tab-pill-fg: #0f1c33;
+  --c-tab-label: #f2b233;
+  --c-tab-shadow: 0 14px 34px -10px rgb(0 0 0 / 0.75);
   --c-bg-mobile: #0b0f16;
   --c-bg-desktop: #0b0f16;
   --c-bg-modal: #1a2330;
