@@ -1,7 +1,8 @@
 import { Check } from "lucide-react";
 
 import { AuthShell } from "@/features/auth/components/auth-shell";
-import { LocalTime, otherDevices, PasswordUpdatedActions, SignedInDevices } from "@/features/auth/components/password-updated";
+import { LocalTime, PasswordUpdatedActions, SignedInDevices } from "@/features/auth/components/password-updated";
+import { otherDevices } from "@/features/auth/devices";
 import { heroCopy, supportHref } from "@/features/auth/flow";
 import { getPublicConfig, getPublicStats } from "@/features/auth/public-info";
 import { firstParam, safeNext } from "@/features/auth/redirect";

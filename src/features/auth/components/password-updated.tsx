@@ -12,6 +12,7 @@ import type { ApiSession } from "@/features/staff-account/types";
 import { cn } from "@/lib/cn";
 
 import { revokeCustomerSession, signOutEverywhere, type RevokedSession } from "../actions";
+import { otherDevices } from "../devices";
 import { REVOKED_KEY } from "../flow";
 
 /** "15 Sep 09:46" in the buyer's own timezone (rendered in the browser, not the server). */
@@ -25,13 +26,7 @@ export function LocalTime({ iso }: { iso: string }) {
   );
 }
 
-const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 /** 2 → "Two other devices", 12 → "12 other devices". */
-export function otherDevices(n: number, capital = true): string {
-  const word = n < WORDS.length ? (WORDS[n] as string) : String(n);
-  const w = capital ? word : word.toLowerCase();
-  return `${w} other device${n === 1 ? "" : "s"}`;
-}
 
 /**
  * "Where you're signed in". After a reset every other session is already

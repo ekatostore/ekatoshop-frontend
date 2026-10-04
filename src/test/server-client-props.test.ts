@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -12,10 +12,10 @@ import { describe, expect, it } from "vitest";
  */
 const SRC = join(process.cwd(), "src");
 
-function walk(dir: string): string[] {
+function walk(dir: string, ext = ".tsx"): string[] {
   return readdirSync(dir).flatMap((name) => {
     const p = join(dir, name);
-    return statSync(p).isDirectory() ? walk(p) : p.endsWith(".tsx") ? [p] : [];
+    return statSync(p).isDirectory() ? walk(p, ext) : p.endsWith(ext) ? [p] : [];
   });
 }
 
@@ -53,6 +53,37 @@ describe("server -> client component props", () => {
         const attrs = tagAttrs(s, m.index + m[0].length);
         for (const a of attrs.matchAll(/\b(\w+)=\{\s*(?:async\s*)?(?:\([^()]*\)|\w+)\s*=>/g)) {
           problems.push(`${f.slice(SRC.length + 1)}:${s.slice(0, m.index).split("\n").length} <${name} ${a[1]}={() => …}>`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("never calls a function from a client module in server code", () => {
+    // e.g. /password-updated called otherDevices() from a "use client" file:
+    // "Attempted to call otherDevices() from the server" in production.
+    // Components (Capitalised) may be rendered; plain helpers must live in a shared module.
+    const all = walk(SRC).concat(walk(SRC, ".ts")).filter((f) => !/\.test\.tsx?$/.test(f) && !f.endsWith("schema.d.ts"));
+    const isClientFile = (f: string) => isClient(readFileSync(f, "utf8"));
+    const resolveImport = (spec: string, from: string): string | null => {
+      const base = spec.startsWith("@/") ? join(SRC, spec.slice(2)) : spec.startsWith(".") ? resolve(dirname(from), spec) : null;
+      if (!base) return null;
+      for (const c of [`${base}.tsx`, `${base}.ts`, join(base, "index.tsx"), join(base, "index.ts")]) if (existsSync(c)) return c;
+      return null;
+    };
+    const problems: string[] = [];
+    for (const f of all) {
+      const s = readFileSync(f, "utf8");
+      if (isClient(s) || /^\s*["']use server["']/.test(s)) continue;
+      for (const m of s.matchAll(/import\s+\{([^}]*)\}\s+from\s+["']([^"']+)["']/g)) {
+        const target = m[2] ? resolveImport(m[2], f) : null;
+        if (!target || !isClientFile(target)) continue;
+        for (const raw of (m[1] ?? "").split(",")) {
+          const item = raw.trim();
+          if (!item || item.startsWith("type ")) continue;
+          const name = item.split(/\s+as\s+/).pop()?.trim() ?? "";
+          if (!/^[a-z]/.test(name)) continue;
+          if (new RegExp(`(?<![\\w.])${name}\\s*\\(`).test(s)) problems.push(`${f.slice(SRC.length + 1)} calls ${name}() from ${target.slice(SRC.length + 1)}`);
         }
       }
     }
