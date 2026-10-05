@@ -138,6 +138,7 @@ function AccountGlyph({ me, on }: { me: { full_name: string; avatar_url?: string
   const ring = on ? "ring-2 ring-[var(--c-tab-pill)]" : "ring-1 ring-border-card";
   if (!me) return <User className="size-6" strokeWidth={1.75} aria-hidden />;
   if (me.avatar_url) {
+    // eslint-disable-next-line @next/next/no-img-element -- a 26px avatar from Cloudinary (already resized) or Google; next/image would re-process it and reject non-whitelisted hosts.
     return <img src={me.avatar_url} alt="" className={cn("size-[1.625rem] rounded-full object-cover", ring)} />;
   }
   return (
