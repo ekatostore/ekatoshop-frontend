@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   // plugin if you want it). typedRoutes off: the app uses dynamic template hrefs.
   typedRoutes: false,
   poweredByHeader: false,
+  // Version-skew protection: each Render deploy gets its own id (its git commit).
+  // A tab still running an older deploy hard-reloads on navigation instead of
+  // calling server actions that no longer exist ("Failed to find Server Action").
+  deploymentId: process.env.RENDER_GIT_COMMIT || undefined,
 
   images: {
     formats: ["image/avif", "image/webp"],

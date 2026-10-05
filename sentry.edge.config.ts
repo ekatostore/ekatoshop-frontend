@@ -6,6 +6,10 @@ const dsn = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN;
 Sentry.init({
   dsn,
   enabled: Boolean(dsn) && process.env.NODE_ENV === "production",
+  // Nothing to fix in our code: a stale tab from an older deploy, or a scanner
+  // probing server actions (POSTs to /_not-found). Version skew is handled by
+  // deploymentId in next.config.ts.
+  ignoreErrors: [/Failed to find Server Action/],
   environment: process.env.SENTRY_ENVIRONMENT ?? "production",
   // Render sets RENDER_GIT_COMMIT: each error shows which deploy it came from.
   release: process.env.RENDER_GIT_COMMIT || undefined,
