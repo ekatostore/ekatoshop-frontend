@@ -5,14 +5,16 @@ import { format, parseISO } from "date-fns";
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button, Callout, Checkbox, Field, Input, Pill, Textarea } from "@/components/ui";
 import { AuthFormError } from "@/features/auth/components/auth-form-error";
 import { fieldError, type ActionError } from "@/features/auth/types";
 import { OpsPageBar, PageBarTitle } from "@/features/ops/components/page-bar";
+import { cleanAmount, isAmount } from "@/lib/format/amount-input";
 
 import { updateCampaign } from "../actions";
 import { campaignStatusMeta } from "../format";
@@ -27,7 +29,10 @@ const schema = z.object({
     return Number.isFinite(n) && n > 0;
   }, "Enter a number"),
   cap: z.string().optional(),
-  landed_cny: z.string().optional(),
+  landed_cny: z
+    .string()
+    .optional()
+    .refine((v) => !v?.trim() || isAmount(cleanAmount(v)), "Numbers only, e.g. 24999 or 24,999.50"),
   supplier_url: z
     .string()
     .trim()
@@ -65,6 +70,29 @@ export function CampaignEditForm({ campaign }: { campaign: CampaignAdmin }) {
     },
   });
 
+  // Field errors the form shows next to a field; anything else goes in the message by the Save button.
+  const shownFields = new Set(["title", "description", "moq_target", "per_buyer_cap", "landed_cost_cny", "supplier_product_url"]);
+  const otherErrors = Object.entries(formError?.fieldErrors ?? {})
+    .filter(([name]) => !shownFields.has(name))
+    .map(([name, msgs]) => `${name.replace(/_/g, " ")}: ${msgs.join(" ")}`);
+
+  /** Bring the first field with an error into view (the Save button may be far below it on phones). */
+  function revealFirstError() {
+    window.setTimeout(() => {
+      const el = document.querySelector<HTMLElement>('form [aria-invalid="true"]');
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
+    }, 60);
+  }
+
+  function onInvalid() {
+    toast.error("Check the highlighted field before saving.");
+    revealFirstError();
+  }
+
+  // The Save button also renders in the page bar (portalled outside the form); it targets the form by id.
+  const formId = useId();
+
   function submit(values: Values) {
     setFormError(null);
     startTransition(async () => {
@@ -74,12 +102,14 @@ export function CampaignEditForm({ campaign }: { campaign: CampaignAdmin }) {
         moq_target: Number.parseInt(values.moq, 10),
         per_buyer_cap: values.cap ? Number.parseInt(values.cap, 10) : null,
         keep_selling_after_moq: values.keep_selling,
-        landed_cost_cny: values.landed_cny?.trim() || null,
+        landed_cost_cny: cleanAmount(values.landed_cny) || null,   // "24,999" -> "24999"
         // "" clears a saved link; the API accepts an empty string for this field.
         supplier_product_url: values.supplier_url,
       });
       if (!res.ok) {
         setFormError(res.error);
+        toast.error("Couldn’t save your changes - see the highlighted field.");
+        revealFirstError();
         return;
       }
       router.push(`/ops/campaigns/${campaign.id}`);
@@ -92,7 +122,8 @@ export function CampaignEditForm({ campaign }: { campaign: CampaignAdmin }) {
       <Button intent="ghost" size="desktop" className="h-7.5" type="button" onClick={() => router.push(back)} disabled={pending}>
         Cancel
       </Button>
-      <Button intent="primary" size="desktop" className="h-7.5" type="submit" loading={pending} disabled={!isDirty && !pending}>
+      {/* form={formId}: on desktop this button is portalled into the top bar, outside the <form>. */}
+      <Button intent="primary" size="desktop" className="h-7.5" type="submit" form={formId} loading={pending} disabled={!isDirty && !pending}>
         Save changes
       </Button>
     </>
@@ -103,7 +134,7 @@ export function CampaignEditForm({ campaign }: { campaign: CampaignAdmin }) {
   const pct = Math.min(100, Math.round((campaign.committed_units / moq) * 100));
 
   return (
-    <form noValidate onSubmit={handleSubmit(submit)} className="min-w-0">
+    <form id={formId} noValidate onSubmit={handleSubmit(submit, onInvalid)} className="min-w-0">
       <OpsPageBar
         compactSearch
         title={
@@ -133,10 +164,10 @@ export function CampaignEditForm({ campaign }: { campaign: CampaignAdmin }) {
         <div className="flex min-w-0 flex-col gap-3.5">
           <FormSection title="Campaign details" description="What buyers see on the campaign page.">
             <div className="flex flex-col gap-3">
-              <Field label="Title" error={errors.title?.message}>
+              <Field label="Title" error={errors.title?.message ?? fieldError(formError, "title")}>
                 {(f) => <Input {...f} {...register("title")} />}
               </Field>
-              <Field label="Description">{(f) => <Textarea {...f} {...register("description")} className="min-h-28" />}</Field>
+              <Field label="Description" error={fieldError(formError, "description")}>{(f) => <Textarea {...f} {...register("description")} className="min-h-28" />}</Field>
             </div>
           </FormSection>
 
@@ -149,7 +180,7 @@ export function CampaignEditForm({ campaign }: { campaign: CampaignAdmin }) {
             <div className="grid gap-3 sm:grid-cols-2">
               <Field
                 label="MOQ target"
-                error={errors.moq?.message}
+                error={errors.moq?.message ?? fieldError(formError, "moq_target")}
                 hint={campaign.tiers_locked ? "Locked after the first payment." : undefined}
               >
                 {(f) => (
@@ -166,7 +197,7 @@ export function CampaignEditForm({ campaign }: { campaign: CampaignAdmin }) {
                   </div>
                 )}
               </Field>
-              <Field label="Per-buyer cap" hint="Leave empty for no limit.">
+              <Field label="Per-buyer cap" hint="Leave empty for no limit." error={fieldError(formError, "per_buyer_cap")}>
                 {(f) => <Input {...f} {...register("cap")} inputMode="numeric" placeholder="No limit" className="font-mono" />}
               </Field>
             </div>
@@ -185,7 +216,7 @@ export function CampaignEditForm({ campaign }: { campaign: CampaignAdmin }) {
 
           <FormSection title="Sourcing" description="Used for margins and the purchase order. Never shown to buyers.">
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-              <Field label="Landed cost (CNY)">
+              <Field label="Landed cost (CNY)" error={errors.landed_cny?.message ?? fieldError(formError, "landed_cost_cny")}>
                 {(f) => <Input {...f} {...register("landed_cny")} inputMode="decimal" className="font-mono" />}
               </Field>
               <Field label="Supplier product link" error={errors.supplier_url?.message ?? fieldError(formError, "supplier_product_url")}>
@@ -243,9 +274,16 @@ export function CampaignEditForm({ campaign }: { campaign: CampaignAdmin }) {
         </aside>
       </div>
 
+      {/* Next to the Save button too, so a failed save is never silent - wherever you are on the page. */}
+      {formError ? (
+        <Callout tone="error" className="mt-4">
+          {formError.detail}
+          {otherErrors.length ? <span className="mt-1 block">{otherErrors.join(" ")}</span> : null}
+        </Callout>
+      ) : null}
       {/* Phones: the actions sit at the end of the form, stacked full width. */}
       <div className="mt-4 flex flex-col gap-2 sm:hidden">
-        <Button intent="primary" size="mobile" block type="submit" loading={pending} disabled={!isDirty && !pending}>
+        <Button intent="primary" size="mobile" block type="submit" form={formId} loading={pending} disabled={!isDirty && !pending}>
           Save changes
         </Button>
         <Button intent="ghost" size="mobile" block type="button" onClick={() => router.push(back)} disabled={pending}>
