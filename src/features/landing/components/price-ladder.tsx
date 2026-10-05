@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { type CSSProperties, useId, useState } from "react";
 
 import { ghs } from "@/features/shop/campaign-math";
 import { cn } from "@/lib/cn";
@@ -26,13 +26,15 @@ export function PriceLadder({ tiers, shopPrice, product, label }: { tiers: Ladde
   const saving = shopPrice && shopPrice > price ? Math.round(((shopPrice - price) / shopPrice) * 100) : null;
 
   return (
-    <div className="flex h-full flex-col rounded-[16px] border border-lp-border bg-lp-surface p-6 lg:p-7">
+    <div className="flex h-full min-w-0 flex-col rounded-[16px] border border-lp-border bg-lp-surface p-5 sm:p-6 lg:p-7">
       <p className="text-[15px] text-lp-muted">{product}</p>
-      <p className="mt-1 flex items-baseline gap-3">
-        <output htmlFor={id} className="font-mono font-semibold text-[40px] text-lp-ink leading-[44px] tracking-[-0.01em] tabular-nums">
+      {/* Wraps on phones: the saving drops under the price instead of pushing the card wider than the screen. */}
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <output htmlFor={id} className="font-mono font-semibold text-[32px] text-lp-ink leading-[38px] tracking-[-0.01em] tabular-nums sm:text-[40px] sm:leading-[44px]">
           {ghs(price)}
         </output>
-        {saving ? <span className="font-semibold text-[15px] text-lp-go">{saving}% below the shop price</span> : null}
+        {/* Phones: always under the price (beside it, it became a one-word-wide column). */}
+        {saving ? <span className="basis-full font-semibold text-[15px] text-lp-go sm:basis-auto">{saving}% below the shop price</span> : null}
       </p>
 
       <label htmlFor={id} className="mt-8 flex items-baseline justify-between text-[15px] text-lp-muted">
@@ -51,7 +53,12 @@ export function PriceLadder({ tiers, shopPrice, product, label }: { tiers: Ladde
         className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-lp-raised accent-lp-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lp-marigold-fill focus-visible:ring-offset-4 focus-visible:ring-offset-lp-surface"
       />
 
-      <ol aria-label="Price tiers" className="mt-6 grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(sorted.length, 4)}, minmax(0, 1fr))` }}>
+      {/* Up to 2 tiers per row on phones, 4 from small tablets up (counts via CSS variables so the breakpoint can switch them). */}
+      <ol
+        aria-label="Price tiers"
+        className="mt-6 grid grid-cols-[repeat(var(--tc-m),minmax(0,1fr))] gap-2 sm:grid-cols-[repeat(var(--tc),minmax(0,1fr))]"
+        style={{ "--tc-m": Math.min(sorted.length, 2), "--tc": Math.min(sorted.length, 4) } as CSSProperties}
+      >
         {sorted.slice(0, 4).map((t) => {
           const on = t === active;
           return (

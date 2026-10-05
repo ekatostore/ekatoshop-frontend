@@ -33,7 +33,15 @@ const nextConfig: NextConfig = {
   },
 
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Development only: /dev/stress shows itself in frames (one per phone width), which
+      // DENY blocks ("localhost refused to connect"). SAMEORIGIN still refuses other sites.
+      // Later rules override earlier ones for the same header. Production stays DENY.
+      ...(process.env.NODE_ENV === "production"
+        ? []
+        : [{ source: "/dev/:path*", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] }]),
+    ];
   },
 };
 

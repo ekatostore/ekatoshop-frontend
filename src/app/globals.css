@@ -248,6 +248,22 @@ html, body { overflow-x: clip; }
 
   body {
     @apply bg-background-mobile font-sans text-body-lg text-ink;
+    /* Long words, links and model codes ("XPS13-9350-i7-32GB-1TB...") wrap instead of
+       pushing their container wider than the screen. Normal text is unaffected. */
+    overflow-wrap: break-word;
+  }
+
+  /* Grid items may shrink below their content's width, so a long title or a big amount
+     wraps inside its column instead of widening the column past the screen (phones:
+     grids with only sm:/lg: columns sized to their widest content). In the base layer,
+     so an explicit min-w-* class still wins. */
+  .grid > * {
+    min-width: 0;
+  }
+
+  /* Amounts (tabular-nums) wrap only at spaces - "GHS" / "9,000,000" - never mid-number. */
+  .tabular-nums {
+    overflow-wrap: normal;
   }
 
   /* Desktop ground is a touch cooler than mobile */

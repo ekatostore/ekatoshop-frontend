@@ -284,21 +284,20 @@ export function CampaignRow({ campaign: c, serverNow, index = 0, priceNote }: { 
         {save ? <span className="absolute inset-x-0 bottom-0 bg-success-solid py-0.5 text-center font-semibold text-[10px] text-on-solid">Save {save.pct}%</span> : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="min-w-0 truncate font-bold text-body text-ink">
-            <Link href={detailHref(c)} className="after:absolute after:inset-0 focus-visible:outline-none">
-              {c.product_title || c.title}
-            </Link>
-          </h3>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <LiveBadge campaign={c} serverNow={serverNow} style="clock" className="shrink-0" />
-            <SaveButton campaignId={c.id} nextPath={detailHref(c)} size="sm" className="relative z-[1] -my-1 bg-background-modal" />
-          </div>
+        {/* Badge + bookmark on their own line, so the title gets the full width (on phones they left it 1-2 letters). */}
+        <div className="flex items-center justify-between gap-2">
+          <LiveBadge campaign={c} serverNow={serverNow} style="clock" className="shrink-0" />
+          <SaveButton campaignId={c.id} nextPath={detailHref(c)} size="sm" className="relative z-[1] -my-1 bg-background-modal" />
         </div>
-        <p className="mt-1 flex items-baseline gap-2">
+        <h3 className="mt-1 line-clamp-2 font-bold text-body text-ink leading-snug">
+          <Link href={detailHref(c)} className="after:absolute after:inset-0 focus-visible:outline-none">
+            {c.product_title || c.title}
+          </Link>
+        </h3>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="font-bold font-mono text-body-lg text-ink tabular-nums">{band ? ghs(band.price) : "-"}</span>
           {save ? <span className="font-mono text-caption text-muted tabular-nums line-through">{ghs(save.retail)}</span> : null}
-          {note ? <span className="truncate text-caption text-muted">{note}</span> : null}
+          {note ? <span className="whitespace-nowrap text-caption text-muted">{note}</span> : null}
         </p>
         <ProgressTicks value={c.committed_units / Math.max(1, c.moq_target)} tone={tone} className="mt-2 h-2" />
         <p className="mt-1 font-mono text-caption text-secondary-text tabular-nums">

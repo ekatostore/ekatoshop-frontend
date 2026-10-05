@@ -19,7 +19,7 @@ export function ProofStrip({ stats }: { stats: PublicStats | null }) {
           {figures.map((f) => (
             <div key={f.label} className="flex flex-col gap-1 border-lp-border border-b py-6 last:border-b-0 sm:border-b-0 sm:px-8 sm:py-8 sm:first:pl-0">
               <dt className="order-2 text-[15px] text-lp-muted leading-[22px]">{f.label}</dt>
-              <dd className="order-1 font-mono font-semibold text-[32px] text-lp-ink leading-[36px] tracking-[-0.01em] tabular-nums">{f.value}</dd>
+              <dd className="order-1 font-mono font-semibold text-[length:min(32px,8vw)] text-lp-ink leading-[1.15] tracking-[-0.01em] tabular-nums">{f.value}</dd>
             </div>
           ))}
         </dl>
