@@ -25,6 +25,7 @@ import type { ResourceOption } from "../types";
 import { CategoryQuickAdd } from "./category-quick-add";
 import { LaunchNotificationsFields, useLaunchNotifications } from "./launch-notifications";
 import { linkDemandCampaign } from "@/features/ops-requests/actions";
+import { amountField, cleanAmount, isAmount } from "@/lib/format/amount-input";
 
 import { FormSection as Section } from "./form-section";
 import { CampaignLiveDialog, PublishConfirmDialog, type PublishSummary } from "./publish-dialogs";
@@ -78,7 +79,7 @@ const schema = z
     landed_cny: z
       .string()
       .trim()
-      .refine((v) => v === "" || /^\d+(\.\d{1,2})?$/.test(v), "Numbers only, up to 2 decimals"),
+      .refine((v) => v === "" || isAmount(cleanAmount(v)), "Numbers only, e.g. 24999 or 24,999.50"),
   })
   .superRefine((values, ctx) => {
     // Every tier but the last needs an upper bound above its start.
@@ -265,7 +266,8 @@ export function CampaignCreateForm({
 
   /* Margin preview: tier covering the MOQ-th unit vs landed cost in GHS (display only). */
   const moqUnits = Number.parseInt(moq ?? "", 10);
-  const landedGhs = fxRate && landedCny ? (toPesewas(landedCny) * Number(fxRate)) / 100 : null;
+  // cleanAmount: "24,999" would otherwise read as 24 here.
+  const landedGhs = fxRate && landedCny ? (toPesewas(cleanAmount(landedCny)) * Number(fxRate)) / 100 : null;
   let preview: string | null = null;
   if (landedGhs && Number.isFinite(moqUnits) && moqUnits > 0 && tiers) {
     const idx = froms.reduce((found, from, i) => (moqUnits >= from ? i : found), 0);
@@ -289,7 +291,7 @@ export function CampaignCreateForm({
       per_buyer_cap: values.cap ? Number.parseInt(values.cap, 10) : null,
       deadline: new Date(values.deadline).toISOString(),
       keep_selling_after_moq: values.keep_selling,
-      landed_cost_cny: values.landed_cny || null,
+      landed_cost_cny: cleanAmount(values.landed_cny) || null,   // "24,999" -> "24999"
       supplier_product_url: values.supplier_url || undefined,
       relaunch_of: relaunch?.id ?? null,
       tiers: values.tiers.map((tier, i) => ({
@@ -622,7 +624,7 @@ export function CampaignCreateForm({
                             <input
                               aria-label={`Tier ${i + 1} unit price`}
                               inputMode="decimal"
-                              {...register(`tiers.${i}.price`)}
+                              {...amountField(register(`tiers.${i}.price`))}
                               className={cn(inputCls(Boolean(err?.price)), "h-10 w-full min-w-0 font-mono sm:h-9 sm:max-w-40 lg:h-8")}
                               placeholder="0"
                             />
@@ -777,10 +779,10 @@ export function CampaignCreateForm({
                   id="c-landed"
                   inputMode="decimal"
                   {...register("landed_cny")}
-                  className={cn(inputCls(Boolean(errors.landed_cny)), "font-mono")}
+                  className={cn(inputCls(Boolean(errors.landed_cny ?? fieldError(formError, "landed_cost_cny"))), "font-mono")}
                   placeholder="Needed to publish"
                 />
-                <ErrorText>{errors.landed_cny?.message}</ErrorText>
+                <ErrorText>{errors.landed_cny?.message ?? fieldError(formError, "landed_cost_cny")}</ErrorText>
                 {landedGhs ? (
                   <p className="mt-1 font-mono text-caption text-secondary-text">
                     ≈ GHS {formatWhole(landedGhs)} at today&apos;s rate
