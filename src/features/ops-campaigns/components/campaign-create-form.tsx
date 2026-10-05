@@ -24,7 +24,6 @@ import { createCampaign, publishCampaign, type PublishResult } from "../actions"
 import type { ResourceOption } from "../types";
 import { CategoryQuickAdd } from "./category-quick-add";
 import { LaunchNotificationsFields, useLaunchNotifications } from "./launch-notifications";
-import { linkDemandCampaign } from "@/features/ops-requests/actions";
 import { amountField, cleanAmount, isAmount } from "@/lib/format/amount-input";
 
 import { FormSection as Section } from "./form-section";
@@ -294,6 +293,9 @@ export function CampaignCreateForm({
       landed_cost_cny: cleanAmount(values.landed_cny) || null,   // "24,999" -> "24999"
       supplier_product_url: values.supplier_url || undefined,
       relaunch_of: relaunch?.id ?? null,
+      // Links the request group now - even for a draft - so it leaves the Requests count;
+      // buyers who asked are told when the campaign goes live (backend, on publish).
+      source_request: fromRequest?.id ?? null,
       tiers: values.tiers.map((tier, i) => ({
         label: `Tier ${i + 1}`,
         sequence: i + 1,
@@ -344,11 +346,6 @@ export function CampaignCreateForm({
         toast.error(`Saved as a draft, but publishing failed: ${res.error.detail}`);
         router.push(`/ops/campaigns/${saved.id}`);
         return;
-      }
-      if (fromRequest) {
-        // Live now: link the request group, which tells everyone who asked.
-        const linked = await linkDemandCampaign(fromRequest.id, saved.id);
-        if (!linked.ok) toast.error("Published, but linking the request failed - link it from the request page.");
       }
       setLive({
         id: saved.id,

@@ -109,3 +109,13 @@ export async function listMoqCandidates(): Promise<MoqCandidate[]> {
   );
   return rows.filter((r): r is MoqCandidate => r !== null);
 }
+
+/**
+ * How many campaigns wait in MOQ actions - counted by the backend with the same
+ * rules as listMoqCandidates (reached MOQ, no PO yet, paid orders waiting), so
+ * the sidebar badge can't show "1" over an empty page. Null if unavailable.
+ */
+export async function moqQueueCount(): Promise<number | null> {
+  const r = await rawServerJson<{ count: number }>("staff", "/api/v1/campaigns/campaigns/moq-queue/count/").catch(() => null);
+  return typeof r?.count === "number" ? r.count : null;
+}

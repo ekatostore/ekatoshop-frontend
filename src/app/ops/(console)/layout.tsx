@@ -7,6 +7,7 @@ import { OpsShell } from "@/features/ops/components/ops-shell";
 import type { OpsNavCounts } from "@/features/ops/nav";
 import { supportUnreadCount } from "@/features/ops-support/queries";
 import { getCampaignFunnel, getOperations } from "@/features/platform/queries";
+import { moqQueueCount } from "@/features/fulfilment/moq";
 
 /**
  * Console shell. `requireStaffMe` is the session gate (→ /ops/session-expired
@@ -20,17 +21,19 @@ import { getCampaignFunnel, getOperations } from "@/features/platform/queries";
 export default async function OpsConsoleLayout({ children }: { children: ReactNode }) {
   const me = await requireStaffMe();
 
-  const [ops, camp, supportUnread, requests] = await Promise.all([
+  const [ops, camp, supportUnread, requests, moqQueue] = await Promise.all([
     can(me, "orders_customers", "view") ? getOperations().catch(() => null) : Promise.resolve(null),
     can(me, "campaigns", "view") ? getCampaignFunnel().catch(() => null) : Promise.resolve(null),
     can(me, "messaging", "view") ? supportUnreadCount() : Promise.resolve(undefined),
     can(me, "campaigns", "view") ? demandCounts() : Promise.resolve(null),
+    can(me, "campaigns", "view") ? moqQueueCount() : Promise.resolve(null),
   ]);
 
   const counts: OpsNavCounts = {
     openRefunds: ops?.open_refunds ?? undefined,
     inTransit: ops?.shipments_in_transit ?? undefined,
-    moqReached: camp?.by_status?.target_met ?? undefined, // API CampaignStatusEnum value
+    // Same rules as the MOQ actions page (reached, no PO yet, paid orders waiting) - not just "target met".
+    moqReached: moqQueue || undefined,
     failedCampaigns: camp?.by_status?.failed ?? undefined,
     supportUnread: supportUnread || undefined,
     productRequests: requests?.active || undefined,

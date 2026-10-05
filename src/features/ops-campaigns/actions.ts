@@ -33,6 +33,8 @@ export interface CampaignInput {
   keep_selling_after_moq: boolean;
   landed_cost_cny?: string | null;
   relaunch_of?: string | null;
+  /** The buyer request this campaign is made from: the backend links its demand group at once (draft or live). */
+  source_request?: string | null;
   /** Supplier listing, e.g. a 1688.com URL. Send "" to clear it. */
   supplier_product_url?: string;
 }
