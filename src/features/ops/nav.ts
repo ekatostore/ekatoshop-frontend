@@ -60,6 +60,7 @@ export const OPS_NAV_GROUPS: OpsNavGroup[] = [
       { label: "All campaigns", href: "/ops/campaigns", area: "campaigns" },
       { label: "Create campaign", href: "/ops/campaigns/new", area: "campaigns" },
       { label: "Requests", href: "/ops/campaigns/requests", area: "campaigns", badge: "productRequests" },
+      { label: "Reviews", href: "/ops/campaigns/reviews", area: "campaigns" },
     ],
   },
   {

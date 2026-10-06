@@ -1,3 +1,4 @@
+import type { OwnReview } from "@/features/reviews/types";
 import type { Paginated } from "@/features/shop/types";
 
 export type { Paginated };
@@ -6,6 +7,9 @@ export type OrderStatus = "awaiting_moq" | "ordered" | "in_transit" | "delivered
 export type EscrowState = "pending" | "held" | "released" | "refunded";
 
 export interface CustomerOrder {
+  /** Delivered: the buyer can rate it (or edit their review). */
+  can_review?: boolean;
+  review?: OwnReview | null;
   id: string;
   code: string;
   campaign: string;

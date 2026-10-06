@@ -20,6 +20,9 @@ import { rawServerJson } from "@/lib/api/raw-server";
 import { hasSession } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { jsonLd, NOINDEX, pageMetadata } from "@/lib/seo";
+import { NextTierNudge } from "@/features/shop/components/next-tier";
+import { PriceBreakdown } from "@/features/shop/components/price-breakdown";
+import { ProductReviews } from "@/features/reviews/product-reviews";
 
 export const dynamic = "force-dynamic";
 
@@ -155,6 +158,11 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
   );
   const tabs = [
     { id: "specs", label: "Spec sheet", content: specRows },
+    {
+      id: "reviews",
+      label: c.review_summary?.count ? `Reviews (${c.review_summary.count})` : "Reviews",
+      content: <ProductReviews campaignId={c.id} summary={c.review_summary ?? null} />,
+    },
     { id: "delivery", label: "Delivery & duty", content: delivery },
     { id: "buyers", label: c.buyers_count ? `Buyers (${c.buyers_count})` : "Buyers", content: <BuyersList campaignId={c.id} count={c.buyers_count ?? null} /> },
     { id: "refund", label: "Refund policy", content: refund },
@@ -177,6 +185,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
         </span>
         {!desktop && c.buyers_count ? <span className="text-secondary-text">{c.buyers_count} buyers joined</span> : null}
       </div>
+      {/* The next cheaper tier - truthful to "the price you join at is the price you pay". */}
+      <NextTierNudge tiers={c.tiers} />
       {!desktop ? (
         <div className="mt-2 grid grid-cols-2 gap-3 border-border-hairline border-t pt-3">
           <div>
@@ -239,6 +249,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
           <div className="lg:hidden">
             <TierCard bands={bands} compact={false} />
           </div>
+
+          {c.price_breakdown ? <PriceBreakdown data={c.price_breakdown} /> : null}
 
           {c.timeline?.length ? (
             <section aria-labelledby="timeline" className="rounded-card border border-border-card bg-surface p-5">

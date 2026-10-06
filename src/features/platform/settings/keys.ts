@@ -37,6 +37,18 @@ export const SETTING_KEYS: SettingKey[] = [
   { group: "campaign", key: "max_units_per_buyer", type: "int", default: 5 },
   {
     group: "campaign",
+    key: "price_breakdown",
+    type: "choice",
+    default: "percent",
+    // "Where your money goes" on group buys. Amounts show your exact margin.
+    choices: [
+      { value: "percent", label: "Percentages" },
+      { value: "amounts", label: "Exact amounts" },
+      { value: "off", label: "Off" },
+    ],
+  },
+  {
+    group: "campaign",
     key: "moq_suggestion",
     type: "choice",
     default: "supplier_min_plus_10",

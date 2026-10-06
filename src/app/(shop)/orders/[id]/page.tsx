@@ -18,6 +18,7 @@ import { fetchCampaign } from "@/features/shop/queries";
 import { getCustomerMe } from "@/features/shop/customer-session";
 import { fetchAddresses, fetchCatalog, fetchCategoryList } from "@/features/shop/server";
 import { cn } from "@/lib/cn";
+import { ReviewCard } from "@/features/reviews/review-card";
 
 export const dynamic = "force-dynamic";
 
@@ -205,6 +206,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
         <div className="flex flex-col gap-3 lg:gap-5">
           <Panel className="lg:hidden" index={0}>{product}</Panel>
+
+          {/* Delivered: rate it - verified reviews help the next buyers of this product. */}
+          {o.can_review ? <ReviewCard orderId={o.id} productTitle={o.campaign_title} initial={o.review ?? null} /> : null}
 
           {/* Phone: vertical status */}
           <Panel className="lg:hidden" title="Status" action={shipCode ? <span className="font-mono text-caption text-muted">{shipCode}</span> : undefined} index={1}>
