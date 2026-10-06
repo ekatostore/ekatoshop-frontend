@@ -14,6 +14,7 @@ import { fetchCatalog, fetchCategoryList, fetchShopSummary, fetchUnreadCount } f
 import { getPublicConfig } from "@/features/auth/public-info";
 import { cn } from "@/lib/cn";
 import { pageMetadata } from "@/lib/seo";
+import { InstallApp } from "@/components/pwa/install-app";
 
 export const dynamic = "force-dynamic";
 
@@ -93,6 +94,7 @@ export default async function LiveFeedPage({ searchParams }: { searchParams: Pro
             <SortSelect base="/live" query={query} options={["closest", "closing", "new", "price_low", "price_high"]} />
           </div>
           <h1 className="sr-only lg:hidden">Live campaigns</h1>
+          <InstallApp dismissible className="lg:hidden" />
           {!ok ? (
             <EmptyNote title="Campaigns didn’t load" body="Check your connection and pull to refresh." />
           ) : result.total === 0 ? (

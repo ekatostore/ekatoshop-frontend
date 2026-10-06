@@ -17,6 +17,7 @@ export type FeedKind =
   | "refund_completed"
   | "campaign_failed"
   | "new_campaign"
+  | "price_drop"
   | "support_reply"
   | "account";
 export type FeedCategory = "orders" | "campaigns" | "refunds" | "account";
@@ -69,6 +70,7 @@ export const DOT: Record<FeedKind, string> = {
   refund_completed: "bg-signal-bad",
   campaign_failed: "bg-signal-bad",
   new_campaign: "bg-muted/60",
+  price_drop: "bg-signal-good",
   support_reply: "bg-accent",
   account: "bg-muted/60",
 };
@@ -77,7 +79,7 @@ const KINDS = new Set<FeedKind>(Object.keys(DOT) as FeedKind[]);
 
 export function categoryOf(kind: FeedKind): FeedCategory {
   if (kind === "refund_queued" || kind === "refund_completed" || kind === "campaign_failed") return "refunds";
-  if (kind === "units_left" || kind === "closing_soon" || kind === "new_campaign") return "campaigns";
+  if (kind === "units_left" || kind === "closing_soon" || kind === "new_campaign" || kind === "price_drop") return "campaigns";
   if (kind === "account" || kind === "support_reply") return "account";
   return "orders";
 }

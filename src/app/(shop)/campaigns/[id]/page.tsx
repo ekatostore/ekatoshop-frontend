@@ -13,7 +13,7 @@ import { SaveButton } from "@/features/shop/components/save-button";
 import { ShareSheet } from "@/features/shop/components/share-sheet";
 import { fetchCampaign, fetchSavedMap } from "@/features/shop/queries";
 import { getCustomerMe } from "@/features/shop/customer-session";
-import { fetchAddresses } from "@/features/shop/server";
+import { fetchAddresses, fetchSavedWallets } from "@/features/shop/server";
 import { campaignIndexable, campaignJsonLd, campaignSeoDescription, campaignSeoTitle } from "@/features/shop/seo";
 import type { ShopCampaign } from "@/features/shop/types";
 import { rawServerJson } from "@/lib/api/raw-server";
@@ -21,8 +21,9 @@ import { hasSession } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { jsonLd, NOINDEX, pageMetadata } from "@/lib/seo";
 import { NextTierNudge } from "@/features/shop/components/next-tier";
-import { PriceBreakdown } from "@/features/shop/components/price-breakdown";
 import { ProductReviews } from "@/features/reviews/product-reviews";
+import { LivePulse } from "@/features/shop/components/live-pulse";
+import { QuickJoin } from "@/features/shop/components/quick-join";
 
 export const dynamic = "force-dynamic";
 
@@ -92,13 +93,14 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
   const serverNow = new Date().toISOString();
   const now = new Date(serverNow);
   const signedIn = await hasSession("customer");
-  const [config, savedMap, addresses, policy, h, me] = await Promise.all([
+  const [config, savedMap, addresses, policy, h, me, wallets] = await Promise.all([
     getPublicConfig(),
     fetchSavedMap().catch(() => new Map<string, string>()),
     signedIn ? fetchAddresses() : Promise.resolve([]),
     refundPolicyText(),
     headers(),
     signedIn ? getCustomerMe() : Promise.resolve(null),
+    signedIn ? fetchSavedWallets().catch(() => []) : Promise.resolve([]),
   ]);
   const region = (addresses.find((a) => a.is_default) ?? addresses[0])?.region ?? null;
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "ekatostore.com"}`;
@@ -156,6 +158,15 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       </p>
     </div>
   );
+  // One-tap re-join: a saved default address AND a default saved MoMo wallet (else normal checkout).
+  const homeAddress = addresses.find((a) => a.is_default) ?? addresses[0] ?? null;
+  const momo = wallets.find((w) => w.is_default) ?? null;
+  const nowTier = c.tiers.find((t) => t.state === "current") ?? c.tiers[0];
+  const quick =
+    open && homeAddress && momo && nowTier
+      ? { price: ghs(Number(nowTier.unit_price_ghs)), wallet: momo.masked || "saved number", place: homeAddress.city || "your address" }
+      : null;
+
   const tabs = [
     { id: "specs", label: "Spec sheet", content: specRows },
     {
@@ -187,6 +198,8 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
       </div>
       {/* The next cheaper tier - truthful to "the price you join at is the price you pay". */}
       <NextTierNudge tiers={c.tiers} />
+      {/* Live activity: "5 people joined in the last hour"; refreshes the page when someone joins. */}
+      {open ? <LivePulse campaignId={c.id} units={c.committed_units} /> : null}
       {!desktop ? (
         <div className="mt-2 grid grid-cols-2 gap-3 border-border-hairline border-t pt-3">
           <div>
@@ -246,11 +259,14 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
           </div>
 
           <div className="lg:hidden">{progressCard(false)}</div>
+          {quick ? (
+            <div className="lg:hidden">
+              <QuickJoin campaignId={c.id} {...quick} />
+            </div>
+          ) : null}
           <div className="lg:hidden">
             <TierCard bands={bands} compact={false} />
           </div>
-
-          {c.price_breakdown ? <PriceBreakdown data={c.price_breakdown} /> : null}
 
           {c.timeline?.length ? (
             <section aria-labelledby="timeline" className="rounded-card border border-border-card bg-surface p-5">
@@ -304,6 +320,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ id: s
             <div className="h-px bg-border-hairline" />
             {progressCard(true)}
             {open ? <JoinPanel campaign={c} /> : null}
+            {quick ? <QuickJoin campaignId={c.id} {...quick} /> : null}
             <p className="text-caption text-secondary-text">
               {reached
                 ? `No refund risk on this campaign - MOQ is already met${poPlaced ? " and the supplier order is placed" : ""}.`

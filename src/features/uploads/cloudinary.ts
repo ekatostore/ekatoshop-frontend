@@ -20,8 +20,7 @@ export function uploadFailureReason(error: unknown): string {
     if (error.status === 401 || error.status === 403) {
       return "Photo uploads aren’t working right now. Please try again later or contact support.";
     }
-    if (error.status === 400 || error.status === 413 || error.status === 415)
-      return "Try a JPG, PNG or WebP photo.";
+    if (error.status === 400 || error.status === 413 || error.status === 415) return "Try a JPG, PNG or WebP photo.";
     return "Please try again in a moment.";
   }
   return "Check your connection and try again.";
@@ -66,12 +65,30 @@ export async function uploadToCloudinary(file: File, signed: UploadSignature): P
  */
 export function cldUrl(
   url: string | null | undefined,
-  opts: { w?: number; h?: number; fill?: boolean } = {},
+  opts: { w?: number; h?: number; fill?: boolean; eco?: boolean } = {},
 ): string {
   if (!url || !url.includes("/upload/")) return url ?? "";
-  const parts = ["f_auto", "q_auto"];
+  // eco: stronger compression for lite mode (data saver).
+  const parts = ["f_auto", opts.eco ? "q_auto:eco" : "q_auto"];
   if (opts.fill && opts.w && opts.h) parts.push("c_fill");
+  else if (opts.w || opts.h) parts.push("c_limit");   // resize down only - never enlarge a small original
   if (opts.w) parts.push(`w_${opts.w}`);
   if (opts.h) parts.push(`h_${opts.h}`);
   return url.replace("/upload/", `/upload/${parts.join(",")}/`);
+}
+
+/**
+ * src + srcSet + sizes for an <img>: the browser downloads the smallest version
+ * that fits (not the multi-megabyte original). Lite mode drops the largest width
+ * and compresses harder. Non-Cloudinary URLs pass through unchanged.
+ */
+export function cldResponsive(url: string, widths: number[], opts: { sizes: string; lite?: boolean }) {
+  if (!url.includes("/upload/")) return { src: url };
+  const ws = opts.lite && widths.length > 1 ? widths.slice(0, -1) : widths;
+  const eco = Boolean(opts.lite);
+  return {
+    src: cldUrl(url, { w: ws[Math.min(1, ws.length - 1)], eco }),
+    srcSet: ws.map((w) => `${cldUrl(url, { w, eco })} ${w}w`).join(", "),
+    sizes: opts.sizes,
+  };
 }

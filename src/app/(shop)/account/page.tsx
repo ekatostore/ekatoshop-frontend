@@ -15,6 +15,8 @@ import { getCustomerMe } from "@/features/shop/customer-session";
 import { fetchAddresses } from "@/features/shop/server";
 import { rawServerJson } from "@/lib/api/raw-server";
 import { cn } from "@/lib/cn";
+import { InstallApp } from "@/components/pwa/install-app";
+import { DataSaverCard } from "@/lib/lite/data-saver-card";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Account" };
@@ -101,6 +103,8 @@ export default async function AccountPage() {
         <AddressesCard addresses={addresses} title="Delivery addresses" />
         <PaymentMethodsCard methods={methods} fallbackMomo={me.phone} title="Payment & payout methods" compact />
         {prefs ? <NotifPrefsCard prefs={prefs} /> : null}
+        <DataSaverCard />
+        <InstallApp />
         <Panel className="p-0 lg:p-0" index={4}>
           <ul className="px-4">
             {[
@@ -123,6 +127,10 @@ export default async function AccountPage() {
         <div className="grid grid-cols-2 gap-5">
           <AddressesCard addresses={addresses} />
           <PaymentMethodsCard methods={methods} fallbackMomo={me.phone} />
+        </div>
+        <div className="grid grid-cols-2 gap-5">
+          <DataSaverCard />
+          <InstallApp />
         </div>
       </div>
     </>

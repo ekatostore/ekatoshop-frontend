@@ -7,6 +7,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
 import { trafficChannel } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
+import { cldResponsive, cldUrl } from "@/features/uploads/cloudinary";
+import { useLite } from "@/lib/lite/lite-provider";
 
 import { currentBand, ghs, localQuote, maxQuantity, moqReached, split, tierBands, unitsLeft, deliveryLabel } from "../campaign-math";
 import type { ShopCampaign } from "../types";
@@ -44,6 +46,7 @@ export function TrackView({ campaignId }: { campaignId: string }) {
 /** Swipeable on phones (scroll-snap), thumbnails on desktop. */
 export function Gallery({ campaign, className, overlay }: { campaign: ShopCampaign; className?: string; overlay?: ReactNode }) {
   const images = [...campaign.images].sort((a, b) => a.sort_order - b.sort_order);
+  const { lite } = useLite();
   const [active, setActive] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
   const go = (i: number) => {
@@ -71,7 +74,7 @@ export function Gallery({ campaign, className, overlay }: { campaign: ShopCampai
         >
           {images.map((img, i) => (
             // eslint-disable-next-line @next/next/no-img-element -- remote CDN URLs
-            <img key={img.id} src={img.url} alt={i === 0 ? campaign.product_title : ""} loading={i === 0 ? "eager" : "lazy"} className="h-full w-full shrink-0 snap-start bg-hatch object-cover" />
+            <img key={img.id} {...cldResponsive(img.url, [480, 720, 1080], { sizes: "(min-width: 1024px) 600px, 100vw", lite })} alt={i === 0 ? campaign.product_title : ""} loading={i === 0 ? "eager" : "lazy"} className="h-full w-full shrink-0 snap-start bg-hatch object-cover" />
           ))}
         </div>
         {images.length > 1 ? (
@@ -88,7 +91,7 @@ export function Gallery({ campaign, className, overlay }: { campaign: ShopCampai
           {images.map((img, i) => (
             <button key={img.id} type="button" onClick={() => go(i)} aria-label={`Photo ${i + 1} of ${images.length}`} aria-current={i === active} className={cn("h-16 w-20 overflow-hidden rounded-box border-2 transition-colors", i === active ? "border-accent" : "border-transparent opacity-80 hover:opacity-100")}>
               {/* eslint-disable-next-line @next/next/no-img-element -- remote CDN URLs */}
-              <img src={img.url} alt="" className="size-full object-cover" />
+              <img src={cldUrl(img.url, { w: 160, eco: lite })} alt="" loading="lazy" className="size-full object-cover" />
             </button>
           ))}
         </div>

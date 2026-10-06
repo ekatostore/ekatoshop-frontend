@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { pollEvery } from "@/lib/lite/lite";
+import { useLite } from "@/lib/lite/lite-provider";
+
 /**
  * "Typing..." in support chats (WhatsApp-style), both sides. The backend keeps
  * each side's state for a few seconds (apps/engagement/typing.py): we refresh it
@@ -61,6 +64,7 @@ export interface OtherTyping {
 /** Is the other side typing? Checked every 2 s while the chat is on screen (a background check - doesn't keep the session alive). */
 export function useOtherTyping(url: string, enabled = true): OtherTyping {
   const [state, setState] = useState<OtherTyping>({ typing: false, name: null });
+  const { lite } = useLite();                    // data saver: check less often (Ops: always off)
 
   useEffect(() => {
     if (!enabled) return;
@@ -78,14 +82,14 @@ export function useOtherTyping(url: string, enabled = true): OtherTyping {
           /* offline - try again next tick */
         }
       }
-      if (!stopped) timer = window.setTimeout(tick, CHECK_EVERY_MS);
+      if (!stopped) timer = window.setTimeout(tick, pollEvery(CHECK_EVERY_MS, lite));
     };
     void tick();
     return () => {
       stopped = true;
       window.clearTimeout(timer);
     };
-  }, [url, enabled]);
+  }, [url, enabled, lite]);
 
   return state;
 }

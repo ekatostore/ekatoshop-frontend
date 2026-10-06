@@ -8,8 +8,10 @@ import { env } from "@/env";
 import { ChallengeProvider } from "@/features/auth/turnstile";
 import { QueryProvider } from "@/providers/query-provider";
 import { ThemeProvider, themeInitScript } from "@/providers/theme-provider";
+import { liteInitScript } from "@/lib/lite/lite";
 import { DEFAULT_DESCRIPTION, isProductionSite, NOINDEX, SITE_LOCALE, SITE_NAME } from "@/lib/seo";
 import { palette } from "@/styles/tokens";
+import { ServiceWorker } from "@/components/pwa/service-worker";
 
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -46,6 +48,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <head>
         {/* Before anything paints: apply the saved light/dark choice (no flash on reload). */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* Lite mode (data saver): decided before anything paints, remembered in a cookie. */}
+        <script dangerouslySetInnerHTML={{ __html: liteInitScript }} />
       </head>
       <body className="min-h-dvh font-sans antialiased">
         <ThemeProvider>
@@ -54,6 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           </QueryProvider>
         </ThemeProvider>
         <Toaster />
+        <ServiceWorker />
         {env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && isProductionSite() ? (
           <UmamiAnalytics websiteId={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} scriptUrl={env.NEXT_PUBLIC_UMAMI_SCRIPT_URL} />
         ) : null}

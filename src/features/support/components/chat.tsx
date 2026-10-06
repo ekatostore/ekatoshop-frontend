@@ -9,6 +9,8 @@ import { useOtherTyping, useTypingSignal } from "@/lib/chat/use-typing";
 import { ghanaTime } from "@/features/shop/campaign-math";
 import { cn } from "@/lib/cn";
 import { autosize } from "@/lib/autosize";
+import { pollEvery } from "@/lib/lite/lite";
+import { useLite } from "@/lib/lite/lite-provider";
 
 import { markTicketRead, sendMessage, signSupportUpload } from "../actions";
 import { useAttachments } from "../attachments";
@@ -36,6 +38,7 @@ export function Chat({ ticket, context, presence, serverNow }: { ticket: TicketD
   const [draft, setDraft] = useState("");
   const [unseen, setUnseen] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
+  const { lite } = useLite();                 // data saver: check for new messages less often
   // "Typing..." both ways (WhatsApp-style).
   const typingUrl = `/api/v1/shop/support/${encodeURIComponent(ticket.id)}/typing/`;
   const typing = useTypingSignal(typingUrl);
@@ -66,9 +69,9 @@ export function Chat({ ticket, context, presence, serverNow }: { ticket: TicketD
     let timer = 0;
     const tick = async () => {
       if (document.visibilityState === "visible") await poll();
-      if (!stop) timer = window.setTimeout(tick, document.visibilityState === "visible" ? 4000 : 30000);
+      if (!stop) timer = window.setTimeout(tick, document.visibilityState === "visible" ? pollEvery(4000, lite) : 30000);
     };
-    timer = window.setTimeout(tick, 4000);
+    timer = window.setTimeout(tick, pollEvery(4000, lite));
     const onVisible = () => document.visibilityState === "visible" && void poll();
     document.addEventListener("visibilitychange", onVisible);
     void markTicketRead(ticket.id);
@@ -77,7 +80,7 @@ export function Chat({ ticket, context, presence, serverNow }: { ticket: TicketD
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [poll, ticket.id]);
+  }, [poll, ticket.id, lite]);
 
   // Start at the newest message.
   useLayoutEffect(() => {

@@ -41,6 +41,8 @@ interface Props {
   savedWallets?: Array<{ id: string; provider: MomoProvider | null; masked: string; is_default: boolean }>;
   /** Wallet credit (refunds, referrals) the buyer can spend. */
   walletBalance: number;
+  /** Quick join: press Pay once on arrival (the MoMo PIN is the buyer's confirmation). */
+  autoPay?: boolean;
 }
 
 /* ───────── Small pieces ───────── */
@@ -297,7 +299,7 @@ function TransferDialog({ step, onPaid, onClose }: { step: PaymentStep; onPaid: 
 
 /* ───────── Checkout ───────── */
 
-export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedWallets = [], refundSlaDays, serverNow, initialQuote, transferEnabled, walletBalance }: Props) {
+export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedWallets = [], refundSlaDays, serverNow, initialQuote, transferEnabled, walletBalance, autoPay = false }: Props) {
   const router = useRouter();
   const localBand = currentBand(c);
   const bands = tierBands(c);
@@ -484,6 +486,19 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
     });
   }
 
+  // Quick join: press Pay once, on arrival - with the default saved wallet selected. The
+  // "quick" flag leaves the address bar so a reload never pays again.
+  const autoPaid = useRef(false);
+  useEffect(() => {
+    if (!autoPay || autoPaid.current || !defaultWallet || method !== `wallet:${defaultWallet.id}`) return;
+    autoPaid.current = true;
+    const u = new URL(window.location.href);
+    u.searchParams.delete("quick");
+    window.history.replaceState(null, "", `${u.pathname}${u.search}`);
+    pay();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
+
   function resend() {
     if (!order) return;
     startResend(async () => {
@@ -563,7 +578,7 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
   const payLabel = placing ? "Starting payment…" : total > 0 ? `Pay ${ghs(total)}` : "Place order";
   const product = (
     <div className="flex gap-3">
-      <div className="size-14 shrink-0 overflow-hidden rounded-box lg:size-[52px]"><ProductImage campaign={c} caption={false} /></div>
+      <div className="size-14 shrink-0 overflow-hidden rounded-box lg:size-[52px]"><ProductImage campaign={c} caption={false} sizes="96px" /></div>
       <div className="min-w-0 flex-1">
         <p className="font-bold text-body text-ink leading-5">{c.product_title || c.title}</p>
         <p className="mt-0.5 font-mono text-caption text-secondary-text">Qty {qty} · Tier {tierNo} · {code}</p>

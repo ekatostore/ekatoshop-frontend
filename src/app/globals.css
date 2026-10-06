@@ -261,6 +261,15 @@ html, body { overflow-x: clip; }
     min-width: 0;
   }
 
+  /* Lite mode (data saver): no decorative motion - saves battery on slower phones. */
+  html[data-lite="1"] *,
+  html[data-lite="1"] *::before,
+  html[data-lite="1"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
   /* Amounts (tabular-nums) wrap only at spaces - "GHS" / "9,000,000" - never mid-number. */
   .tabular-nums {
     overflow-wrap: normal;

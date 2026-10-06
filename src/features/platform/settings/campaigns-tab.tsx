@@ -22,12 +22,6 @@ export function CampaignsTab() {
           <Grid cols={2}>
             <ChoiceSetting group="campaign" k="moq_suggestion" label="MOQ suggestion" hint="Used as the prefilled target when a supplier is picked." />
             <ChoiceSetting group="campaign" k="default_tier_count" label="Default tier count" />
-            <ChoiceSetting
-              group="campaign"
-              k="price_breakdown"
-              label="“Where your money goes”"
-              hint="Shows buyers how each group price is built. Exact amounts reveal your margin; percentages don’t."
-            />
           </Grid>
         </div>
       </SettingsCard>

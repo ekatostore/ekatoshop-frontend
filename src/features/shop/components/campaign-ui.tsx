@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
+import { cldResponsive } from "@/features/uploads/cloudinary";
+import { useLite } from "@/lib/lite/lite-provider";
 
 import { campaignBadge, cardTail, currentBand, ghs, isOpen, progressTone, tierBands, unitsLeft, type Badge, type Tone, dayMonth } from "../campaign-math";
 import type { ShopCampaign } from "../types";
@@ -136,12 +138,16 @@ export function CountUp({ to, from, durationMs = 900, className }: { to: number;
 }
 
 /** Product photo, or the designs' hatched placeholder with a caption. */
-export function ProductImage({ campaign, className, caption = true, sizes }: { campaign: ShopCampaign; className?: string; caption?: boolean; sizes?: string }) {
+/** Tile size by default; thumbnails pass sizes="96px" so phones fetch the 240px version. */
+const TILE_SIZES = "(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw";
+
+export function ProductImage({ campaign, className, caption = true, sizes = TILE_SIZES }: { campaign: ShopCampaign; className?: string; caption?: boolean; sizes?: string }) {
+  const { lite } = useLite();
   const img = [...campaign.images].sort((a, b) => a.sort_order - b.sort_order)[0];
   if (img) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- remote Cloudinary URLs, no loader configured
-      <img src={img.url} alt={campaign.product_title || campaign.title} loading="lazy" decoding="async" sizes={sizes} className={cn("h-full w-full bg-hatch object-cover", className)} />
+      // eslint-disable-next-line @next/next/no-img-element -- Cloudinary resizes (cldResponsive); no Next loader configured
+      <img {...cldResponsive(img.url, [240, 480, 720], { sizes, lite })} alt={campaign.product_title || campaign.title} loading="lazy" decoding="async" className={cn("h-full w-full bg-hatch object-cover", className)} />
     );
   }
   return (
@@ -264,7 +270,7 @@ export function CampaignRow({ campaign: c, serverNow, index = 0, priceNote }: { 
     return (
       <article className={cn(CARD, "flex gap-3 bg-surface/70 p-3 hover:translate-y-0 hover:shadow-none")} style={{ "--i": Math.min(index, 8) } as CSSProperties}>
         <div className="size-[72px] shrink-0 overflow-hidden rounded-box border border-border-hairline opacity-60">
-          <ProductImage campaign={c} caption={false} />
+          <ProductImage campaign={c} caption={false} sizes="96px" />
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
           <Chip tone="neutral" className="w-fit">Closed · relaunching soon</Chip>
@@ -280,7 +286,7 @@ export function CampaignRow({ campaign: c, serverNow, index = 0, priceNote }: { 
   return (
     <article className={cn(CARD, "flex gap-3 p-3 active:bg-background-modal")} style={{ "--i": Math.min(index, 8) } as CSSProperties}>
       <div className="relative size-[84px] shrink-0 overflow-hidden rounded-box border border-border-hairline bg-background-modal">
-        <ProductImage campaign={c} caption={false} />
+        <ProductImage campaign={c} caption={false} sizes="96px" />
         {save ? <span className="absolute inset-x-0 bottom-0 bg-success-solid py-0.5 text-center font-semibold text-[10px] text-on-solid">Save {save.pct}%</span> : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">

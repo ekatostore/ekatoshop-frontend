@@ -21,23 +21,6 @@ export interface ShopTier {
   units_to_unlock?: number;
 }
 
-/** "Where your money goes" (setting campaign.price_breakdown; amounts only in "amounts" mode). */
-export interface PriceBreakdownPart {
-  key: "factory" | "shipping" | "duty" | "landed" | "vat" | "ekatostore";
-  label: string;
-  hint: string;
-  percent: number;
-  amount?: string;
-}
-export interface PriceBreakdown {
-  mode: "percent" | "amounts";
-  price: string;
-  vat_included: boolean;
-  split: boolean;
-  parts: PriceBreakdownPart[];
-  note: string;
-}
-
 /** Verified reviews of a product, across all its group buys. */
 export interface ReviewSummary {
   count: number;
@@ -90,8 +73,6 @@ export interface ShopCampaign {
   target_met_at?: string | null;
   estimated_delivery?: { from: string; to: string } | null;
   timeline?: CampaignMilestone[] | null;
-  /** Detail only. */
-  price_breakdown?: PriceBreakdown | null;
   /** Detail only. */
   review_summary?: ReviewSummary | null;
   units_to_go?: number | null;

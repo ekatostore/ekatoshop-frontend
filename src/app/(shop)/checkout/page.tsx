@@ -48,6 +48,9 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
         initialQuote={quote.ok ? quote.data : null}
         transferEnabled={env.NEXT_PUBLIC_PAY_WITH_TRANSFER === "on"}
         walletBalance={Number(me.wallet_balance ?? 0) || 0}
+        // Quick join (from the campaign page): press Pay once, only with a saved address,
+        // a default saved MoMo wallet and a fresh quote - else this is a normal checkout.
+        autoPay={first(sp.quick) === "1" && Boolean(address) && savedWallets.some((w) => w.is_default) && quote.ok}
       />
     </>
   );

@@ -32,7 +32,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     ...(query.deliveryDays !== null ? [{ label: `Arrives within ${query.deliveryDays} days`, href: catalogHref("/search", query, { deliveryDays: null }) }] : []),
   ];
   const describe = [price ? `price ${price.toLowerCase()}` : null, ...query.status.map((s) => STATUS_LABEL[s].toLowerCase()), category].filter(Boolean).join(" and ");
-  const heading = query.q ? `${result.total} result${result.total === 1 ? "" : "s"} for “${query.q}”` : `${result.total} campaign${result.total === 1 ? "" : "s"}`;
+  const shownQ = result.corrected ?? query.q;
+  const heading = query.q ? `${result.total} result${result.total === 1 ? "" : "s"} for “${shownQ}”` : `${result.total} campaign${result.total === 1 ? "" : "s"}`;
   // The filter hiding the most - named in the "clear it to see N more" hint.
   const hint = result.hiddenBy.price > 0 && price ? { n: result.hiddenBy.price, label: price } : result.hiddenBy.status > 0 ? { n: result.hiddenBy.status, label: query.status.map((s) => STATUS_LABEL[s]).join(", ") } : null;
   const requestHref = `/requests/new${query.q ? `?product=${encodeURIComponent(query.q)}` : ""}`;
@@ -74,6 +75,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 id="search-title" className="font-bold text-body text-secondary-text lg:text-[1.6rem] lg:text-ink lg:leading-8">{heading}</h1>
+              {result.corrected ? (
+                <p className="mt-0.5 text-body text-secondary-text">
+                  Showing results for <span className="font-semibold text-ink">{result.corrected}</span> - you searched for “{query.q}”.
+                </p>
+              ) : null}
               {describe ? <p className="mt-0.5 hidden text-body text-secondary-text lg:block">Filtered by {describe}</p> : null}
             </div>
             <SortSelect base="/search" query={query} options={["relevance", "closest", "closing", "price_low", "price_high"]} className="hidden lg:inline-flex" />

@@ -1,5 +1,6 @@
 import { currentBand, DAY_MS, isOpen, moqReached, percent, unitsLeft } from "./campaign-math";
 import type { ShopCampaign, ShopCategory } from "./types";
+import { correctQuery, searchWords, vocabularyOf, wordMatches } from "./search-words";
 
 /**
  * Browse, search and feed queries over the visible catalogue. Live campaigns
@@ -120,14 +121,17 @@ function haystack(c: CatalogCampaign): string {
   return `${c.title} ${c.product_title} ${c.category_name} ${c.code} ${specs}`.toLowerCase();
 }
 
-/** Every word must appear somewhere; score favours title hits. 0 = no match. */
+/**
+ * Every word must match somewhere (any order; local words and plurals count -
+ * see search-words.ts); score favours title hits. 0 = no match.
+ */
 export function matchScore(c: CatalogCampaign, q: string): number {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return 1;
+  const words = searchWords(q);
+  if (words.length === 0) return q.trim() ? (haystack(c).includes(q.trim().toLowerCase()) ? 1 : 0) : 1;
   const hay = haystack(c);
-  if (!words.every((w) => hay.includes(w))) return 0;
+  if (!words.every((w) => wordMatches(hay, w))) return 0;
   const title = `${c.title} ${c.product_title}`.toLowerCase();
-  return words.reduce((s, w) => s + (title.includes(w) ? 3 : 1), 0);
+  return words.reduce((s, w) => s + (wordMatches(title, w) ? 3 : 1), 0);
 }
 
 /** A category and all its descendants. */
@@ -160,6 +164,8 @@ export interface CatalogResult {
   };
   /** How many results each active filter is hiding: `withoutPrice - total`. */
   hiddenBy: { price: number; status: number; category: number; delivery: number };
+  /** When nothing matched the words as typed: the corrected query actually used ("refrigerator"). */
+  corrected?: string | null;
 }
 
 type Filter = "q" | "status" | "category" | "price" | "delivery";
@@ -179,6 +185,15 @@ export function applyCatalog(
   const family = query.category ? categoryFamily(ctx.categories, query.category) : null;
   const scores = new Map<string, number>();
   for (const c of all) scores.set(c.id, matchScore(c, query.q));
+  // Nothing matched as typed: try likely typos fixed against the words on the shop.
+  let corrected: string | null = null;
+  if (query.q && ![...scores.values()].some((s) => s > 0)) {
+    const fixed = correctQuery(query.q, vocabularyOf(all.flatMap((c) => [c.title, c.product_title ?? "", c.category_name ?? ""])));
+    if (fixed && all.some((c) => matchScore(c, fixed) > 0)) {
+      corrected = fixed;
+      for (const c of all) scores.set(c.id, matchScore(c, fixed));
+    }
+  }
 
   const pass = (c: CatalogCampaign, skip: Filter | null): boolean => {
     if (skip !== "q" && query.q && (scores.get(c.id) ?? 0) === 0) return false;
@@ -210,6 +225,7 @@ export function applyCatalog(
     results: sorted,
     total: sorted.length,
     facets: { status, categories, price: prices.length ? { min: Math.min(...prices), max: Math.max(...prices) } : null, delivery },
+    corrected,
     hiddenBy: {
       price: query.priceMin !== null || query.priceMax !== null ? without("price") - sorted.length : 0,
       status: query.status.length ? without("status") - sorted.length : 0,

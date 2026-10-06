@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // The service worker must always be re-checked, or app updates get stuck.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
       // Development only: /dev/stress shows itself in frames (one per phone width), which
       // DENY blocks ("localhost refused to connect"). SAMEORIGIN still refuses other sites.
       // Later rules override earlier ones for the same header. Production stays DENY.
