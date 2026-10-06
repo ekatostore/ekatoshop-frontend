@@ -4,6 +4,8 @@ import { ArrowDown, ArrowLeft, ArrowUp } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 
+import { TypingBubble } from "@/components/chat/typing-bubble";
+import { useOtherTyping, useTypingSignal } from "@/lib/chat/use-typing";
 import { ghanaTime } from "@/features/shop/campaign-math";
 import { cn } from "@/lib/cn";
 import { autosize } from "@/lib/autosize";
@@ -34,6 +36,10 @@ export function Chat({ ticket, context, presence, serverNow }: { ticket: TicketD
   const [draft, setDraft] = useState("");
   const [unseen, setUnseen] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
+  // "Typing..." both ways (WhatsApp-style).
+  const typingUrl = `/api/v1/shop/support/${encodeURIComponent(ticket.id)}/typing/`;
+  const typing = useTypingSignal(typingUrl);
+  const other = useOtherTyping(typingUrl);
   const atBottom = useRef(true);
   // Messages created after the server rendered this page are "new" and animate in.
   const since = useRef(Date.parse(serverNow));
@@ -91,7 +97,17 @@ export function Chat({ ticket, context, presence, serverNow }: { ticket: TicketD
     if (!mine && document.visibilityState === "visible") void markTicketRead(ticket.id);
   }, [messages, ticket.id]);
 
+
+  // Show the bubble when it appears - only if you're already near the bottom (don't yank you from older messages).
+  useEffect(() => {
+    const el = scroller.current;
+    if (other.typing && el && el.scrollHeight - el.scrollTop - el.clientHeight < 120) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }
+  }, [other.typing]);
+
   async function send(body: string, clientId = newId(), attachments: ChatAttachment[] = []) {
+    typing.stop();
     const text = body.trim();
     if (!text && !attachments.length) return;
     const temp: ChatMessage = { id: `tmp-${clientId}`, kind: "text", author_type: "customer", body: text, created_at: new Date().toISOString(), client_id: clientId, pending: true, attachments };
@@ -169,6 +185,7 @@ export function Chat({ ticket, context, presence, serverNow }: { ticket: TicketD
             const fresh = m.pending === true || (m.author_type !== "customer" && Date.parse(m.created_at) > since.current);
             return <Bubble key={it.key} m={m} fresh={fresh} onRetry={() => void send(m.body, m.client_id ?? undefined, m.attachments ?? [])} />;
           })}
+          {other.typing ? <TypingBubble name={other.name || "Support"} /> : null}
         </ol>
       </div>
 
@@ -209,7 +226,10 @@ export function Chat({ ticket, context, presence, serverNow }: { ticket: TicketD
               ref={input}
               rows={1}
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                setDraft(e.target.value);
+                typing.onDraft(e.target.value);
+              }}
               onKeyDown={onKey}
               placeholder="Write a message…"
               maxLength={4000}

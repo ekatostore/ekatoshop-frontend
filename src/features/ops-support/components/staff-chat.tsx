@@ -4,6 +4,8 @@ import { ArrowDown, ArrowUp, CheckCircle2, FileText, Loader2, Paperclip, UserChe
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 
+import { TypingBubble } from "@/components/chat/typing-bubble";
+import { useOtherTyping, useTypingSignal } from "@/lib/chat/use-typing";
 import { Button, Dialog, Pill, Textarea } from "@/components/ui";
 import { ghanaTime } from "@/features/shop/campaign-math";
 import { mergeMessages, normalizeMessage, withDays, type ChatAttachment, type ChatMessage } from "@/features/support/support-view";
@@ -57,6 +59,10 @@ export function StaffChat({ threadId, subject, initialStatus, initialMessages, a
   const [cardOpen, setCardOpen] = useState(false);
   const [busy, setBusy] = useState<null | "resolve" | "assign">(null);
   const scroller = useRef<HTMLDivElement>(null);
+  // "Typing..." both ways (WhatsApp-style).
+  const typingUrl = `/api/v1/engagement/support/${encodeURIComponent(threadId)}/typing/`;
+  const typing = useTypingSignal(typingUrl);
+  const other = useOtherTyping(typingUrl);
   const atBottom = useRef(true);
   const count = useRef(initialMessages.length);
   const since = useRef(Date.parse(serverNow));
@@ -110,7 +116,17 @@ export function StaffChat({ threadId, subject, initialStatus, initialMessages, a
     if (last?.author_type === "customer" && document.visibilityState === "visible") void markThreadRead(threadId);
   }, [messages, threadId]);
 
+
+  // Show the bubble when it appears - only if you're already near the bottom (don't yank you from older messages).
+  useEffect(() => {
+    const el = scroller.current;
+    if (other.typing && el && el.scrollHeight - el.scrollTop - el.clientHeight < 120) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }
+  }, [other.typing]);
+
   async function send(input: { body: string; kind?: "text" | "action"; action?: ChatMessage["action"]; attachments?: ChatAttachment[] }, clientId = newId()) {
+    typing.stop();
     const temp: ChatMessage = {
       id: `tmp-${clientId}`,
       kind: input.kind ?? "text",
@@ -258,6 +274,7 @@ export function StaffChat({ threadId, subject, initialStatus, initialMessages, a
               />
             ),
           )}
+          {other.typing ? <TypingBubble name={other.name || "Customer"} /> : null}
         </ol>
       </div>
 
@@ -308,7 +325,10 @@ export function StaffChat({ threadId, subject, initialStatus, initialMessages, a
                 ref={composer}
                 rows={1}
                 value={draft}
-                onChange={(e) => setDraft(e.target.value)}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  typing.onDraft(e.target.value);
+                }}
                 onKeyDown={onKey}
                 maxLength={4000}
                 placeholder={status === "resolved" ? "Reply to reopen…" : "Reply to the customer…  (Enter to send, Shift+Enter for a new line)"}
