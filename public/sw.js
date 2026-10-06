@@ -19,7 +19,7 @@ const MAX_PAGES = 40;
 const MAX_AGE_DAYS = 7;
 const SESSION_KEY = "/__eka/session";
 
-const PUBLIC_EXACT = ["/", "/live", "/browse", "/how-it-works", "/support", "/terms", "/privacy", "/refund-policy"];
+const PUBLIC_EXACT = ["/", "/live", "/browse", "/how-it-works", "/install", "/support", "/terms", "/privacy", "/refund-policy"];
 const PUBLIC_PREFIX = ["/categories/", "/campaigns/", "/c/", "/support/help/"];
 const PRIVATE_EXACT = ["/orders", "/account", "/saved", "/requests", "/notifications"];
 const PRIVATE_PREFIX = ["/orders/", "/account/"];

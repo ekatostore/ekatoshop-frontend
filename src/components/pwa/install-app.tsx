@@ -1,10 +1,12 @@
 "use client";
 
-import { Copy, Download, MoreVertical, Share, X } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { Copy, Download, X } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { type InstallGuide, installGuide } from "./install-guide";
+import { GUIDES, inAppSteps, OPEN_IN_SAFARI_STEPS, StepList } from "./install-steps";
 
 const DISMISS_KEY = "eka-install-dismissed";
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -17,55 +19,29 @@ function standalone(): boolean {
   }
 }
 
-const S = ({ children }: { children: ReactNode }) => <span className="font-semibold text-ink">{children}</span>;
-const ShareIcon = () => <Share className="inline size-4 align-[-0.15em]" aria-label="Share" />;
-const Dots = () => <MoreVertical className="inline size-4 align-[-0.15em]" aria-label="menu" />;
-
-/** The steps for each phone + browser (installGuide decides which). */
-function Steps({ guide, ipad }: { guide: Exclude<InstallGuide, null>; ipad: boolean }) {
+/** The steps for this phone + browser - from the shared install-steps (also used by /install). */
+function stepsFor(guide: Exclude<InstallGuide, null>, ios: boolean) {
   switch (guide) {
     case "ios-safari":
-      return (
-        <ol className="mt-3 flex list-decimal flex-col gap-1.5 pl-5 text-body text-secondary-text">
-          <li>Tap <ShareIcon /> <S>Share</S> {ipad ? "at the top right" : "in the bar at the bottom of Safari"}.</li>
-          <li>Scroll down and tap <S>Add to Home Screen</S>.</li>
-          <li>Tap <S>Add</S> - Ekatostore appears on your home screen.</li>
-        </ol>
-      );
+      return GUIDES["ios-safari"].steps.slice(1);          // already in Safari
     case "ios-browser":
-      return (
-        <ol className="mt-3 flex list-decimal flex-col gap-1.5 pl-5 text-body text-secondary-text">
-          <li>Tap <ShareIcon /> <S>Share</S> in the address bar.</li>
-          <li>Tap <S>Add to Home Screen</S>, then <S>Add</S>.</li>
-        </ol>
-      );
+      return GUIDES["ios-chrome"].steps.slice(1);
     case "ios-open-safari":
-      return <p className="mt-3 text-body text-secondary-text">On this iPhone, only <S>Safari</S> can add apps from websites. Copy the link, open <S>Safari</S>, paste it, then tap <ShareIcon /> <S>Share</S> → <S>Add to Home Screen</S>.</p>;
+      return OPEN_IN_SAFARI_STEPS;
     case "in-app":
-      return <p className="mt-3 text-body text-secondary-text">You’re in an app’s built-in browser, which can’t install apps. Open this page in <S>Safari</S> or <S>Chrome</S> (tap the menu → <S>Open in browser</S>, or copy the link).</p>;
+      return inAppSteps(ios);
     case "android-samsung":
-      return (
-        <ol className="mt-3 flex list-decimal flex-col gap-1.5 pl-5 text-body text-secondary-text">
-          <li>Tap the <S>menu</S> (☰) at the bottom right.</li>
-          <li>Tap <S>Add page to</S> → <S>Home screen</S>.</li>
-        </ol>
-      );
+      return GUIDES["android-samsung"].steps.slice(1);
     case "android-firefox":
-      return (
-        <ol className="mt-3 flex list-decimal flex-col gap-1.5 pl-5 text-body text-secondary-text">
-          <li>Tap <Dots /> <S>menu</S>.</li>
-          <li>Tap <S>Install</S> (or <S>Add to Home screen</S>).</li>
-        </ol>
-      );
     case "android-chrome":
-      return (
-        <ol className="mt-3 flex list-decimal flex-col gap-1.5 pl-5 text-body text-secondary-text">
-          <li>Tap <Dots /> <S>menu</S> at the top right.</li>
-          <li>Tap <S>Install app</S> or <S>Add to Home screen</S>, then <S>Install</S>/<S>Add</S>.</li>
-        </ol>
-      );
+      return GUIDES["android-chrome"].steps.slice(1);
   }
 }
+
+const LEAD: Partial<Record<Exclude<InstallGuide, null>, string>> = {
+  "ios-open-safari": "On this iPhone, only Safari can add apps from websites (Chrome can from iOS 16.4). Do this:",
+  "in-app": "You’re in an app’s built-in browser, which can’t install apps. Do this:",
+};
 
 /**
  * "Get the Ekatostore app". The browser's own one-tap prompt where it exists
@@ -76,7 +52,7 @@ function Steps({ guide, ipad }: { guide: Exclude<InstallGuide, null>; ipad: bool
 export function InstallApp({ dismissible = false, className }: { dismissible?: boolean; className?: string }) {
   const [evt, setEvt] = useState<InstallEvent | null>(null);
   const [guide, setGuide] = useState<InstallGuide>(null);
-  const [ipad, setIpad] = useState(false);
+  const [ios, setIos] = useState(false);
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -89,7 +65,7 @@ export function InstallApp({ dismissible = false, className }: { dismissible?: b
     const ua = navigator.userAgent;
     const touchMac = /Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
     const g = installGuide(ua, touchMac);
-    setIpad(/iPad/.test(ua) || touchMac);
+    setIos(/iPhone|iPad|iPod/.test(ua) || touchMac);
 
     const onPrompt = (e: Event) => {
       e.preventDefault();
@@ -164,7 +140,8 @@ export function InstallApp({ dismissible = false, className }: { dismissible?: b
         </button>
       ) : guide ? (
         <>
-          <Steps guide={guide} ipad={ipad} />
+          {LEAD[guide] ? <p className="mt-3 text-body text-ink">{LEAD[guide]}</p> : null}
+          <StepList steps={stepsFor(guide, ios)} className="mt-3" />
           {guide === "ios-open-safari" || guide === "in-app" ? (
             <button type="button" onClick={() => void copy()} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-btn border border-border-card font-semibold text-body text-ink">
               <Copy className="size-4" aria-hidden /> Copy link
@@ -172,6 +149,9 @@ export function InstallApp({ dismissible = false, className }: { dismissible?: b
           ) : null}
         </>
       ) : null}
+      <Link href="/install" className="mt-3 inline-block font-semibold text-accent text-body hover:underline">
+        Step-by-step guide for every phone
+      </Link>
     </section>
   );
 }

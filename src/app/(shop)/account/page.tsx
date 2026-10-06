@@ -51,6 +51,7 @@ export default async function AccountPage() {
     { href: "/saved", label: "Saved campaigns", value: savedCount !== null ? String(summary?.saved_count ?? savedCount) : "", tone: "" },
     { href: "/requests", label: "My requests", value: openRequests ? `${openRequests} open` : "", tone: "" },
     { href: "/account/refunds", label: "Refunds", value: pendingRefunds ? `${pendingRefunds} pending` : "", tone: "text-danger" },
+    { href: "/install", label: "Install the app", value: "", tone: "" },
   ];
 
   return (

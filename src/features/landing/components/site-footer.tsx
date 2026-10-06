@@ -56,6 +56,7 @@ export function SiteFooter({
       title: "Help",
       links: [
         { label: "How it works", href: "/how-it-works" },
+        { label: "Get the app", href: "/install" },
         { label: "Questions", href: "/#questions" },
         { label: "Help and support", href: "/support" },
         { label: "Refund policy", href: "/refund-policy" },

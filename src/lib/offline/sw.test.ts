@@ -14,7 +14,7 @@ describe("offline reading: what the service worker saves", () => {
   const { cacheKind, savedHtml } = loadSw();
 
   it("saves public pages people browse", () => {
-    for (const p of ["/", "/live", "/browse", "/categories/laptops", "/campaigns/abc", "/support/help/collect", "/terms"]) {
+    for (const p of ["/", "/live", "/browse", "/install", "/categories/laptops", "/campaigns/abc", "/support/help/collect", "/terms"]) {
       expect(cacheKind(p)).toBe("public");
     }
   });
