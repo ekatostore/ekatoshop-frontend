@@ -77,6 +77,7 @@ export function SaveButton({
   return (
     <button
       type="button"
+      data-needs-network
       onClick={onClick}
       disabled={pending}
       aria-pressed={saved}

@@ -239,7 +239,7 @@ export function Chat({ ticket, context, presence, serverNow }: { ticket: TicketD
               className="block max-h-[132px] min-h-12 w-full resize-none rounded-[1.5rem] border border-border bg-surface px-4 py-3 text-input-mobile text-ink leading-6 outline-none transition-shadow placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/15 lg:text-body-lg"
             />
           </label>
-          <button type="submit" disabled={(!draft.trim() && !attach.ready.length) || attach.uploading} aria-label="Send message" className="grid size-12 shrink-0 place-items-center rounded-full bg-nav text-on-solid transition-[transform,opacity] duration-150 active:scale-90 disabled:opacity-40">
+          <button type="submit" data-needs-network disabled={(!draft.trim() && !attach.ready.length) || attach.uploading} aria-label="Send message" className="grid size-12 shrink-0 place-items-center rounded-full bg-nav text-on-solid transition-[transform,opacity] duration-150 active:scale-90 disabled:opacity-40">
             <ArrowUp className="size-5" aria-hidden />
           </button>
         </div>

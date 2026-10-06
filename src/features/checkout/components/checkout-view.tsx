@@ -675,7 +675,7 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
             </div>
             {banner}
             {error ? <p role="alert" className="text-body text-danger">{error}</p> : null}
-            <button type="button" onClick={pay} disabled={placing || quoting} className="h-12 rounded-btn bg-primary font-bold text-body-lg text-primary-foreground transition-transform hover:bg-primary/90 active:scale-[0.98] disabled:opacity-60">
+            <button type="button" data-needs-network onClick={pay} disabled={placing || quoting} className="h-12 rounded-btn bg-primary font-bold text-body-lg text-primary-foreground transition-transform hover:bg-primary/90 active:scale-[0.98] disabled:opacity-60">
               {payLabel}
             </button>
             <p className="text-center text-caption text-secondary-text">
@@ -686,7 +686,7 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-border-hairline border-t bg-surface/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur lg:hidden">
-        <button type="button" onClick={pay} disabled={placing || quoting} className="h-12 w-full rounded-btn bg-primary font-bold text-body-lg text-primary-foreground transition-transform active:scale-[0.98] disabled:opacity-60">
+        <button type="button" data-needs-network onClick={pay} disabled={placing || quoting} className="h-12 w-full rounded-btn bg-primary font-bold text-body-lg text-primary-foreground transition-transform active:scale-[0.98] disabled:opacity-60">
           {payLabel}
         </button>
       </div>

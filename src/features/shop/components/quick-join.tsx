@@ -11,6 +11,7 @@ export function QuickJoin({ campaignId, price, wallet, place }: { campaignId: st
   return (
     <Link
       href={`/checkout?campaign=${encodeURIComponent(campaignId)}&qty=1&quick=1`}
+      data-needs-network
       className="flex items-center gap-3 rounded-card border border-[#f2b233]/50 bg-[#f2b233]/10 px-4 py-3 transition-colors hover:bg-[#f2b233]/20"
     >
       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f2b233] text-[#0f1c33]" aria-hidden>

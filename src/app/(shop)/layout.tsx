@@ -10,6 +10,8 @@ import { getCustomerMe } from "@/features/shop/customer-session";
 import { fetchUnreadCount } from "@/features/shop/server";
 import { LITE_COOKIE, liteFromRequest } from "@/lib/lite/lite";
 import { LiteProvider } from "@/lib/lite/lite-provider";
+import { OfflineBanner } from "@/lib/offline/offline-banner";
+import { SessionSync } from "@/lib/offline/session-sync";
 
 /**
  * Customer shell - wraps both public browsing and the signed-in areas. `me` is
@@ -26,6 +28,8 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
 
   return (
     <LiteProvider initial={lite}>
+    <OfflineBanner />
+    <SessionSync userId={me?.id ?? null} />
     <div className="flex min-h-dvh flex-col bg-background-modal">
       <ShopHeader me={me} unread={unread} />
       <main className="mx-auto w-full max-w-desktop-frame flex-1 px-4 py-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:px-6 lg:py-8 lg:pb-8">

@@ -125,7 +125,7 @@ export function ReviewCard({ orderId, productTitle, initial }: { orderId: string
 
       {error ? <Callout tone="error">{error}</Callout> : null}
       <div className="flex gap-2">
-        <Button intent="primary" onClick={submit} loading={pending}>{saved ? "Save changes" : "Post review"}</Button>
+        <Button intent="primary" data-needs-network onClick={submit} loading={pending}>{saved ? "Save changes" : "Post review"}</Button>
         {saved ? <Button intent="ghost" onClick={() => setEditing(false)} disabled={pending}>Cancel</Button> : null}
       </div>
     </section>

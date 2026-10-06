@@ -133,6 +133,7 @@ export function JoinPanel({ campaign }: { campaign: ShopCampaign }) {
       <Link
         href={checkoutHref(campaign.id, qty)}
         onClick={() => track("join_sheet_start", campaign.id)}
+        data-needs-network
         className={cn(
           "inline-flex h-12 flex-1 items-center justify-center rounded-btn px-4 font-bold text-body-lg transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:translate-y-px",
           reached ? "bg-success-solid text-on-solid hover:bg-success-solid/90" : "bg-primary text-primary-foreground hover:bg-primary/90",
@@ -182,7 +183,7 @@ export function StickyJoin({ campaign, region }: { campaign: ShopCampaign; regio
             <p className="text-caption text-secondary-text">Your price locked</p>
             <p className="font-bold font-mono text-heading text-ink tabular-nums">{band ? ghs(band.price) : "-"}</p>
           </div>
-          <button type="button" onClick={openSheet} className={cn("h-12 flex-1 rounded-btn font-bold text-body-lg transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:translate-y-px", reached ? "bg-success-solid text-on-solid hover:bg-success-solid/90" : "bg-primary text-primary-foreground hover:bg-primary/90")}>
+          <button type="button" data-needs-network onClick={openSheet} className={cn("h-12 flex-1 rounded-btn font-bold text-body-lg transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:translate-y-px", reached ? "bg-success-solid text-on-solid hover:bg-success-solid/90" : "bg-primary text-primary-foreground hover:bg-primary/90")}>
             Join pre-order
           </button>
         </div>

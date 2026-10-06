@@ -228,6 +228,7 @@ export function CampaignTile({ campaign: c, serverNow, index = 0 }: { campaign: 
             </div>
             <Link
               href={joinHref(c)}
+              data-needs-network
               className="relative z-[1] mt-auto inline-flex h-10 items-center justify-center rounded-btn bg-primary font-semibold text-body text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface active:translate-y-px"
             >
               Join pre-order

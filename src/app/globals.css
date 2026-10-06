@@ -261,6 +261,12 @@ html, body { overflow-x: clip; }
     min-width: 0;
   }
 
+  /* Offline reading: actions that need the internet are dimmed (taps say "Needs a connection"). */
+  html[data-offline="1"] [data-needs-network] {
+    opacity: 0.45;
+    filter: grayscale(0.4);
+  }
+
   /* Lite mode (data saver): no decorative motion - saves battery on slower phones. */
   html[data-lite="1"] *,
   html[data-lite="1"] *::before,

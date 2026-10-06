@@ -10,6 +10,8 @@ import { getCustomerMe } from "@/features/shop/customer-session";
 import { fetchUnreadCount } from "@/features/shop/server";
 import { LITE_COOKIE, liteFromRequest } from "@/lib/lite/lite";
 import { LiteProvider } from "@/lib/lite/lite-provider";
+import { OfflineBanner } from "@/lib/offline/offline-banner";
+import { SessionSync } from "@/lib/offline/session-sync";
 
 /**
  * Landing frame: its own header (glass once scrolled), the shop's tab bar on phones, and a
@@ -24,6 +26,8 @@ export default async function HomeLayout({ children }: { children: ReactNode }) 
   const openOrders = me ? ((await fetchOrderCounts())?.open ?? 0) : 0;
   return (
     <LiteProvider initial={lite}>
+    <OfflineBanner />
+    <SessionSync userId={me?.id ?? null} />
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-lp-bg text-lp-ink">
       <SiteHeader me={me} unread={unread} />
       <main className="flex-1">{children}</main>
