@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   // themselves are files: src/app/favicon.ico, icon.svg, apple-icon.png.
   metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
   applicationName: SITE_NAME,
+  // iPhones/iPads (incl. older iOS that only partly reads the manifest): open full screen
+  // from the home screen, with our name under the icon (icon: src/app/apple-icon.png).
+  appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "black-translucent" },
   title: { default: SITE_NAME, template: "%s · Ekatostore" },
   description: DEFAULT_DESCRIPTION,
   // Pages set their own canonical URL and preview (see src/lib/seo.ts); these are the fallbacks.

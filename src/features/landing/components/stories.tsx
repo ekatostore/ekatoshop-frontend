@@ -6,10 +6,11 @@ import { Section } from "./section";
 type Quote = (typeof LANDING.stories.quotes)[number];
 
 function Byline({ q }: { q: Quote }) {
+  // Wraps on narrow cards: the "Bought" pill drops below instead of squeezing the name.
   return (
-    <figcaption className="mt-6 flex items-center gap-3">
+    <figcaption className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
       <Avatar name={q.name} size="lg" className="bg-lp-raised font-semibold text-lp-ink" />
-      <span className="flex min-w-0 flex-col">
+      <span className="flex min-w-[9rem] flex-1 flex-col">
         <span className="font-semibold text-[15px] text-lp-ink">{q.name}</span>
         <span className="text-[14px] text-lp-muted">{q.place}</span>
       </span>
