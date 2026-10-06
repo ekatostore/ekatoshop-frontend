@@ -63,7 +63,9 @@ export function Gallery({ campaign, className, overlay }: { campaign: ShopCampai
   }
   return (
     <div className="flex flex-col gap-3">
-      <div className={cn("relative overflow-hidden lg:rounded-card", className)}>
+      {/* Whole product always visible (object-contain on white, the product-photo norm) - a wide
+          frame with object-cover used to crop the top and bottom of most photos. */}
+      <div className={cn("relative overflow-hidden bg-white lg:rounded-card lg:border lg:border-border-card", className)}>
         <div
           ref={strip}
           className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
@@ -74,7 +76,7 @@ export function Gallery({ campaign, className, overlay }: { campaign: ShopCampai
         >
           {images.map((img, i) => (
             // eslint-disable-next-line @next/next/no-img-element -- remote CDN URLs
-            <img key={img.id} {...cldResponsive(img.url, [480, 720, 1080], { sizes: "(min-width: 1024px) 600px, 100vw", lite })} alt={i === 0 ? campaign.product_title : ""} loading={i === 0 ? "eager" : "lazy"} className="h-full w-full shrink-0 snap-start bg-hatch object-cover" />
+            <img key={img.id} {...cldResponsive(img.url, [480, 720, 1080], { sizes: "(min-width: 1024px) 600px, 100vw", lite })} alt={i === 0 ? campaign.product_title : ""} loading={i === 0 ? "eager" : "lazy"} className="h-full w-full shrink-0 snap-start bg-white object-contain" />
           ))}
         </div>
         {images.length > 1 ? (
@@ -91,7 +93,7 @@ export function Gallery({ campaign, className, overlay }: { campaign: ShopCampai
           {images.map((img, i) => (
             <button key={img.id} type="button" onClick={() => go(i)} aria-label={`Photo ${i + 1} of ${images.length}`} aria-current={i === active} className={cn("h-16 w-20 overflow-hidden rounded-box border-2 transition-colors", i === active ? "border-accent" : "border-transparent opacity-80 hover:opacity-100")}>
               {/* eslint-disable-next-line @next/next/no-img-element -- remote CDN URLs */}
-              <img src={cldUrl(img.url, { w: 160, eco: lite })} alt="" loading="lazy" className="size-full object-cover" />
+              <img src={cldUrl(img.url, { w: 160, eco: lite })} alt="" loading="lazy" className="size-full bg-white object-contain" />
             </button>
           ))}
         </div>
