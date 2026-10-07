@@ -5,8 +5,9 @@ import { forwardRef, useState, type InputHTMLAttributes } from "react";
 
 import { cn } from "@/lib/cn";
 import { formatAsYouType } from "@/lib/format/phone";
-import { countryOptions, flag, useSmsCountries } from "@/lib/sms-countries";
+import { countryOptions, useSmsCountries } from "@/lib/sms-countries";
 
+import { CountrySelect, dialCode, Flag } from "./country-select";
 import { inputVariants } from "./variants";
 
 export interface PhoneInputProps
@@ -26,14 +27,14 @@ function countryOf(value: string): CountryCode {
 }
 
 /**
- * Phone number with a country picker showing exactly the countries Ops allows for sign-in
- * codes (Settings -> Notifications). Only Ghana allowed -> a plain "+233" box, as before.
- * Ghana works with local digits; another country keeps the full international number in the
- * value, so every form's `toE164(value)` reads it unchanged. Saved "+44..." numbers open on
- * their own country.
+ * Phone number with a country picker (flag + dial code, the shared CountrySelect) showing
+ * exactly the countries Ops allows for sign-in codes (Settings -> Notifications). Only one
+ * allowed -> a plain flag + "+233" box. Ghana works with local digits; another country keeps
+ * the full international number in the value, so every form's `toE164(value)` reads it
+ * unchanged. Saved "+44..." numbers open on their own country.
  */
 export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function PhoneInput(
-  { className, value, onValueChange, invalid, ...props },
+  { className, value, onValueChange, invalid, disabled, ...props },
   ref,
 ) {
   const [country, setCountry] = useState<CountryCode>(() => countryOf(value));
@@ -44,32 +45,27 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
   return (
     <div className={cn("flex gap-2", className)}>
       {options.length > 1 ? (
-        <label className="relative shrink-0">
-          <span className="sr-only">Country</span>
-          <select
-            value={country}
-            onChange={(e) => {
-              const next = e.target.value as CountryCode;
-              setCountry(next);
-              onValueChange(next === "GH" ? "" : `+${getCountryCallingCode(next)} `);
-            }}
-            className={cn(inputVariants({ invalid: false }), "w-[6.25rem] appearance-none pr-6 font-mono text-secondary-text lg:w-[6.5rem]")}
-            aria-label="Country"
-          >
-            {options.map((c) => (
-              <option key={c.code} value={c.code}>
-                {flag(c.code)} {c.dial} {c.name}
-              </option>
-            ))}
-          </select>
-          <span aria-hidden className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[10px] text-muted">▼</span>
-        </label>
+        <CountrySelect
+          compact
+          showDial
+          clearable={false}
+          disabled={disabled}
+          ariaLabel="Country"
+          value={country}
+          options={options.map((o) => o.code)}
+          onChange={(code) => {
+            if (!code) return;
+            const next = code as CountryCode;
+            setCountry(next);
+            onValueChange(next === "GH" ? "" : `${dialCode(next)} `);
+          }}
+        />
       ) : (
         <span
-          aria-hidden
           title={`${options[0]?.name ?? "Ghana"} (${dial})`}
-          className={cn(inputVariants({ invalid: false }), "flex w-[4.5rem] shrink-0 items-center justify-center px-0 font-mono text-secondary-text lg:w-[4.75rem]")}
+          className={cn(inputVariants({ invalid: false }), "flex w-[6.75rem] shrink-0 items-center gap-2 px-2.5 font-mono text-secondary-text")}
         >
+          <Flag code={country} />
           {dial}
         </span>
       )}
@@ -79,6 +75,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
         inputMode="tel"
         autoComplete={isGh ? "tel-national" : "tel"}
         value={value}
+        disabled={disabled}
         onChange={(event) => {
           const raw = event.target.value;
           if (isGh) return onValueChange(formatAsYouType(raw));

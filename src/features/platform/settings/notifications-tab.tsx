@@ -8,8 +8,9 @@ import { cn } from "@/lib/cn";
 
 import { channelStatus } from "../channel-status";
 import type { ChannelConfig } from "../types";
-import { ChoiceSetting, Grid, NumberSetting, SettingsCard, TextSetting, ToggleSetting } from "./fields";
+import { ChoiceSetting, Grid, NumberSetting, SettingsCard, ToggleSetting } from "./fields";
 import { useSettings } from "./settings-shell";
+import { CountryListSetting } from "./country-list-setting";
 
 const HEAD = "type-table-head whitespace-nowrap px-3 py-2.5 text-left";
 const CHANNEL_LABEL: Record<string, string> = { push: "Push (app)", sms: "SMS", whatsapp: "WhatsApp", email: "Email" };
@@ -206,11 +207,11 @@ export function NotificationsTab({ channels, templates }: { channels: ChannelCon
       </SettingsCard>
 
       <SettingsCard title="Sign-in codes by text">
-        <TextSetting
+        <CountryListSetting
           group="notifications"
           k="otp_allowed_countries"
           label="Countries that can receive codes"
-          hint="Two-letter codes, comma-separated (e.g. GH,NG,GB,CN). Phone fields offer exactly these countries. Ghana uses Sailup; others use Twilio - enable the same countries in Twilio's Geo permissions."
+          hint="Phone fields on sign-up and login offer exactly these countries. Ghana uses Sailup; others use Twilio - enable the same countries in Twilio's Geo permissions."
         />
         <Grid>
           <NumberSetting group="notifications" k="otp_per_number_hour" label="Codes per number, per hour" />

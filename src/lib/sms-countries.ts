@@ -41,7 +41,6 @@ export function useSmsCountries(): CountryCode[] {
 
 const names = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
 export const countryName = (c: string) => names?.of(c) ?? c;
-export const flag = (c: string) => String.fromCodePoint(...[...c].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
 
 export interface CountryOption { code: CountryCode; name: string; dial: string }
 
