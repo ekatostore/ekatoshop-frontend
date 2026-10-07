@@ -355,6 +355,8 @@ export function ResetFlow({
     const pwError = fieldError(error, "new_password");
     body = (
       <form className="flex flex-col gap-4" onSubmit={save} noValidate>
+        {/* For password managers: which account this new password belongs to. */}
+        <input type="text" name="username" autoComplete="username" value={toE164(phone) ?? phone} readOnly hidden />
         <AuthHeading ref={headingRef} title="Choose a new password" subtitle="You’ll be signed out on other devices." />
         {error && !pwError ? <AuthFormError error={error} /> : null}
         <Field label="New password" error={pwError}>

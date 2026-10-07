@@ -24,7 +24,7 @@ export default async function SessionExpiredPage({
     <OpsAuthShell title="Session expired">
       <div className="flex flex-col gap-5">
         <Callout tone="warn" title="You've been signed out">
-          Ops sessions end after 8 hours of inactivity. Sign in again to pick up where you left off.
+          To keep money and customer details safe, Ops signs you out after a period of inactivity. Sign in again to pick up where you left off.
         </Callout>
         <Link href={loginHref} className={buttonVariants({ size: "responsive", block: true })}>
           Sign in again

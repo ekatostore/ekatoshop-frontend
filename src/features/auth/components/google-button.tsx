@@ -10,6 +10,11 @@ import { cn } from "@/lib/cn";
 import { googleSignIn } from "../actions";
 import { GOOGLE_TICKET_KEY } from "../flow";
 
+/** One Google initialize() per page (see the effect below). */
+let initializedFor: string | null = null;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Google's credential response shape
+let activeCredentialHandler: ((response: any) => void) | null = null;
+
 /**
  * "Continue with Google" via Google Identity Services, popup mode - no
  * redirect URI needed; the page's origin must be in the OAuth client's
@@ -90,7 +95,13 @@ export function GoogleButton({ clientId, next, context }: { clientId: string; ne
     loadGis()
       .then((gis) => {
         if (cancelled || !holder.current) return;
-        gis.initialize({ client_id: clientId, callback: onCredential, ux_mode: "popup", context, itp_support: true });
+        // Google allows one initialize() per page: do it once, and send each response to
+        // whichever button is on screen now (two buttons, or a re-render, used to call it again).
+        activeCredentialHandler = onCredential;
+        if (initializedFor !== clientId) {
+          gis.initialize({ client_id: clientId, callback: (r: unknown) => activeCredentialHandler?.(r as never), ux_mode: "popup", context, itp_support: true });
+          initializedFor = clientId;
+        }
         let lastWidth = 0;
         const render = () => {
           const el = holder.current;

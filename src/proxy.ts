@@ -42,6 +42,16 @@ export function proxy(request: NextRequest): NextResponse {
 function route(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
 
+  // Session expired: the staff cookie is still in the browser but dead on the server. Delete
+  // it here, or "Sign in again" -> /ops/login would see a cookie, bounce to /ops, and loop
+  // straight back to this page.
+  if (pathname === "/ops/session-expired") {
+    const response = NextResponse.next();
+    response.cookies.delete(SESSION_COOKIES.staff);
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
+
   // 0 - Everyone on the real address: *.onrender.com and the old ekatostore.co -> https://ekatostore.com (same path).
   const canonical = canonicalRedirect(
     request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
