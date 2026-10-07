@@ -10,7 +10,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://accounts.google.com",
   "img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://api.ekatostore.com https://api.cloudinary.com https://*.ingest.sentry.io https://*.sentry.io https://api.paystack.co https://accounts.google.com https://cloud.umami.is https://challenges.cloudflare.com",
+  "connect-src 'self' https://api.ekatostore.com https://api.cloudinary.com https://*.ingest.sentry.io https://*.sentry.io https://api.paystack.co https://accounts.google.com https://cloud.umami.is https://gateway.umami.is https://challenges.cloudflare.com",
   "frame-src https://checkout.paystack.com https://standard.paystack.co https://accounts.google.com https://challenges.cloudflare.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
