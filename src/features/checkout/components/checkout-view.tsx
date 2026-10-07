@@ -3,6 +3,7 @@
 import { Check, Copy, Info } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import { Select } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -330,8 +331,14 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
   const [useWallet, setUseWallet] = useState(walletBalance > 0);
   const clock = useServerNow(serverNow);
 
-  const destination: Destination = address && !addrDirty ? { address_id: address.id } : { region: addr.region };
-  const destKey = "address_id" in destination ? `a:${destination.address_id}` : `r:${destination.region}`;
+  // Collect from the warehouse (free) instead of delivery; extra-large items are pickup only.
+  const [pickup, setPickup] = useState(false);
+  const destination: Destination = pickup
+    ? { ship_to: { pickup: true } }
+    : address && !addrDirty
+      ? { address_id: address.id }
+      : { region: addr.region };
+  const destKey = "ship_to" in destination ? "pickup" : "address_id" in destination ? `a:${destination.address_id}` : `r:${destination.region}`;
 
   // Re-quote when the destination changes (debounced; the initial quote came from the server render).
   const firstQuote = useRef(true);
@@ -361,7 +368,7 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
   const tierNo = band ? bands.indexOf(band) + 1 : 1;
   const unit = quote?.unitPrice ?? band?.price ?? 0;
   const subtotal = quote?.subtotal ?? unit * qty;
-  const delivery = quote?.deliveryFee ?? deliveryFee(addr.region);
+  const delivery = quote?.deliveryFee ?? (pickup ? 0 : deliveryFee(addr.region, (c as { delivery_size?: string }).delivery_size));
   const total = quote?.amountDue ?? subtotal + delivery;
   const left = Date.parse(c.deadline) - clock.getTime();
   const s = split(left);
@@ -432,12 +439,20 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
     }
   }
 
+  // Extra-large items aren't delivered: switch to pickup and say why.
+  useEffect(() => {
+    if (!pickup && quote?.delivery?.method === "delivery" && quote.delivery.available === false) {
+      setPickup(true);
+      toast.message(quote.delivery.reason);
+    }
+  }, [quote, pickup]);
+
   function validate(): boolean {
     const e: Record<string, string> = {};
     if (!name.trim()) e.name = "Enter the recipient’s name.";
     if (!toE164(phone)) e.phone = "Enter a valid Ghana number.";
-    if (!addr.line1.trim()) e.line1 = "Enter the delivery address.";
-    if (!addr.city.trim()) e.city = "Enter the town or city.";
+    if (!pickup && !addr.line1.trim()) e.line1 = "Enter the delivery address.";
+    if (!pickup && !addr.city.trim()) e.city = "Enter the town or city.";
     if (isMomo && !toE164(momoPhone)) e.momo = "Enter the MoMo number to charge.";
     setFieldErr(e);
     if (Object.keys(e).length) {
@@ -466,7 +481,7 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
         setOrder({ ...order, access_code: again.data.access_code ?? order.access_code, authorization_url: again.data.authorization_url ?? order.authorization_url });
         return route(again.data, order.id, order);
       }
-      if (!address) void saveAddress({ line1: addr.line1.trim(), city: addr.city.trim(), region: addr.region, contact_phone: toE164(phone) ?? phone });
+      if (!address && !pickup) void saveAddress({ line1: addr.line1.trim(), city: addr.city.trim(), region: addr.region, contact_phone: toE164(phone) ?? phone });
       const res = await placeOrder(
         {
           campaign_id: c.id,
@@ -474,7 +489,9 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
           tier_id: quote?.tierId ?? band?.tier.id,
           ...methodArgs(),
           destination,
-          ship_to: { recipient_name: name.trim(), phone: toE164(phone) ?? phone, address: addr.line1.trim(), city: addr.city.trim(), region: addr.region },
+          ship_to: pickup
+            ? { pickup: true, recipient_name: name.trim(), phone: toE164(phone) ?? phone }
+            : { recipient_name: name.trim(), phone: toE164(phone) ?? phone, address: addr.line1.trim(), city: addr.city.trim(), region: addr.region },
           expected_total: quote ? quote.amountDue.toFixed(2) : undefined,
           use_wallet: useWallet,
         },
@@ -547,6 +564,28 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
   };
   const addressForm = (
     <div className="grid gap-3 lg:grid-cols-2">
+      <div role="radiogroup" aria-label="Delivery or pickup" className="grid grid-cols-2 gap-2 lg:col-span-2">
+        {[
+          { v: false, label: "Deliver to me", hint: "Fee depends on the item and your town" },
+          { v: true, label: "Collect from our warehouse", hint: "Free" },
+        ].map((o) => {
+          const blocked = !o.v && quote?.delivery?.method === "delivery" && quote.delivery.available === false;
+          return (
+            <button
+              key={String(o.v)}
+              type="button"
+              role="radio"
+              aria-checked={pickup === o.v}
+              disabled={blocked}
+              onClick={() => setPickup(o.v)}
+              className={cn("rounded-box border px-3 py-2.5 text-left disabled:opacity-50", pickup === o.v ? "border-ink" : "border-border-card")}
+            >
+              <span className="block font-semibold text-body text-ink">{o.label}</span>
+              <span className="block text-caption text-secondary-text">{o.hint}</span>
+            </button>
+          );
+        })}
+      </div>
       <Field label="Full name">
         <input className={input} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-invalid={Boolean(fieldErr.name)} />
         {fieldErr.name ? <span className="text-caption text-danger">{fieldErr.name}</span> : null}
@@ -555,6 +594,8 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
         <input className={cn(input, "font-mono")} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel-national" aria-invalid={Boolean(fieldErr.phone)} />
         {fieldErr.phone ? <span className="text-caption text-danger">{fieldErr.phone}</span> : null}
       </Field>
+      {!pickup ? (
+      <>
       <Field label="Address" className="lg:col-span-2">
         <input className={input} value={addr.line1} onChange={(e) => setA({ line1: e.target.value })} autoComplete="street-address" placeholder="House 12, Lakeside Estate, Ashaley Botwe" aria-invalid={Boolean(fieldErr.line1)} />
         {fieldErr.line1 ? <span className="text-caption text-danger">{fieldErr.line1}</span> : null}
@@ -570,13 +611,19 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
           ))}
         </Select>
       </Field>
+      </>
+      ) : (
+        <p className="rounded-box bg-background-modal px-3 py-2.5 text-body text-secondary-text lg:col-span-2">
+          Collect it free from our warehouse once your order arrives. {quote?.delivery?.pickup?.location ?? "We'll text you the address and opening hours."}
+        </p>
+      )}
     </div>
   );
 
   const summaryLines = (
     <dl className={cn("flex flex-col gap-2 text-body transition-opacity", quoting && "opacity-60")} aria-busy={quoting}>
       <div className="flex justify-between"><dt className="text-secondary-text">Subtotal</dt><dd className="font-mono text-ink tabular-nums">{subtotal.toLocaleString("en-GH")}</dd></div>
-      <div className="flex justify-between"><dt className="text-secondary-text">{deliveryLabel(addr.region, addr.city)}</dt><dd className="font-mono text-ink tabular-nums">{delivery ? delivery.toLocaleString("en-GH") : "Free"}</dd></div>
+      <div className="flex justify-between"><dt className="text-secondary-text">{quote?.delivery?.reason ?? (pickup ? "Collect from our warehouse" : deliveryLabel(addr.region, addr.city))}</dt><dd className="font-mono text-ink tabular-nums">{delivery ? delivery.toLocaleString("en-GH") : "Free"}</dd></div>
       <div className="flex justify-between"><dt className="text-secondary-text">Duty &amp; clearing</dt><dd className="text-ink">included</dd></div>
       {quote?.walletApplied ? <div className="flex justify-between"><dt className="text-secondary-text">Wallet credit</dt><dd className="font-mono text-signal-good tabular-nums">−{quote.walletApplied.toLocaleString("en-GH")}</dd></div> : null}
     </dl>

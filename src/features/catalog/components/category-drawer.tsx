@@ -48,6 +48,7 @@ export function CategoryDrawer({
   const [parent, setParent] = useState(category?.parent ?? "");
   // "" = inherit (subcategories) / not chosen yet (top level).
   const [dutyClass, setDutyClass] = useState(category ? (category.duty_class ?? "") : "");
+  const [deliverySize, setDeliverySize] = useState(category?.delivery_size || "medium");
   const [image, setImage] = useState(category?.image_url ?? null);
   const [visible, setVisible] = useState(category?.is_visible !== false);
   const [slug, setSlug] = useState(category?.slug ?? "");
@@ -79,6 +80,7 @@ export function CategoryDrawer({
         {
           name: name.trim(),
           duty_class: dutyClass || null,
+          delivery_size: deliverySize,
           parent: parent || null,
           sort_order: category?.sort_order ?? nextSortOrder,
           is_visible: visible,
@@ -150,6 +152,16 @@ export function CategoryDrawer({
                   {c.name}
                 </option>
               ))}
+            </Select>
+          )}
+        </Field>
+        <Field quiet label="Delivery size" hint="Sets the delivery price for everything in this category (products can override).">
+          {(f) => (
+            <Select {...f} value={deliverySize} onChange={(e) => setDeliverySize(e.target.value)}>
+                        <option value="small">Small (phones, accessories)</option>
+                <option value="medium">Medium (laptops, small appliances)</option>
+                <option value="large">Large (fridges, sofas, big TVs)</option>
+                <option value="xl">Extra large (tricycles, motorbikes): pickup only</option>
             </Select>
           )}
         </Field>

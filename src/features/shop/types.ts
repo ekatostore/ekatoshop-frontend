@@ -45,6 +45,8 @@ export interface ShopImage {
 }
 
 export interface ShopCampaign {
+  /** Delivery price class: small | medium | large | xl (xl = warehouse pickup only). */
+  delivery_size?: string;
   id: string;
   code: string;
   title: string;

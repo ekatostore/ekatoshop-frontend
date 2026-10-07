@@ -19,7 +19,7 @@ import type { CheckoutResult, ShipTo } from "./types";
  */
 
 export type PayMethod = "momo" | "card" | "saved_card" | "transfer";
-export type Destination = { address_id: string } | { region: string };
+export type Destination = { address_id: string } | { region: string } | { ship_to: { pickup: true } };
 
 function fail(error: unknown): { ok: false; error: ActionError } {
   const api = toApiError(error);

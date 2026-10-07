@@ -49,6 +49,7 @@ export function ProductEditor({
   const [title, setTitle] = useState(product?.title ?? "");
   const [sku, setSku] = useState(product?.sku_code ?? "");
   const [category, setCategory] = useState(product?.category ?? "");
+  const [deliverySize, setDeliverySize] = useState(product?.delivery_size ?? "");
   const [supplier, setSupplier] = useState(product?.default_supplier ?? "");
   const [landed, setLanded] = useState(money(product?.landed_cost_last));
   const [retail, setRetail] = useState(money(product?.local_retail_ref));
@@ -75,6 +76,7 @@ export function ProductEditor({
       title: title.trim(),
       sku_code: sku.trim().toUpperCase(),
       category,
+      delivery_size: deliverySize,
       default_supplier: supplier || null,
       landed_cost_last: landed ? Number(landed).toFixed(2) : null,
       local_retail_ref: retail ? Number(retail).toFixed(2) : null,
@@ -174,6 +176,17 @@ export function ProductEditor({
                     </option>
                   )),
                 ])}
+              </Select>
+            )}
+          </Field>
+          <Field quiet label="Delivery size" hint="Leave as the category's unless this product is unusually small or big.">
+            {(f) => (
+              <Select {...f} value={deliverySize} onChange={(e) => setDeliverySize(e.target.value)}>
+                <option value="">Same as category</option>
+                <option value="small">Small (phones, accessories)</option>
+                <option value="medium">Medium (laptops, small appliances)</option>
+                <option value="large">Large (fridges, sofas, big TVs)</option>
+                <option value="xl">Extra large (tricycles, motorbikes): pickup only</option>
               </Select>
             )}
           </Field>

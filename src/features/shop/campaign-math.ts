@@ -200,8 +200,15 @@ export function ghs(value: number, opts: { prefix?: boolean } = {}): string {
 }
 
 /** Delivery fee by region - the backend's settings defaults (Accra 80, elsewhere 150) until it quotes (gap S3). */
-export function deliveryFee(region: string | null | undefined): number {
-  return region && /greater accra|^accra$/i.test(region.trim()) ? 80 : 150;
+/**
+ * Delivery ESTIMATE before checkout (the server's quote decides): item size x zone with the
+ * built-in prices for a region-only destination - Greater Accra counts as the outskirts,
+ * elsewhere the rest of Ghana (as the backend does). Extra-large items are pickup only (0).
+ */
+const REGION_ESTIMATE: Record<string, [number, number]> = { small: [50, 100], medium: [90, 180], large: [300, 700], xl: [0, 0] };
+export function deliveryFee(region: string | null | undefined, size: string | null | undefined = "medium"): number {
+  const [accra, rest] = REGION_ESTIMATE[size ?? "medium"] ?? REGION_ESTIMATE.medium!;
+  return region && /greater accra|^accra$/i.test(region.trim()) ? accra : rest;
 }
 
 /** "Delivery - Accra" / "Delivery - Kumasi" style label. */
@@ -223,7 +230,7 @@ export function localQuote(c: Parameters<typeof tierBands>[0], quantity: number,
   const band = currentBand(c);
   const unitPrice = band?.price ?? 0;
   const subtotal = unitPrice * quantity;
-  const delivery = deliveryFee(region);
+  const delivery = deliveryFee(region, (c as { delivery_size?: string }).delivery_size);
   return { band, unitPrice, subtotal, delivery, total: subtotal + delivery };
 }
 

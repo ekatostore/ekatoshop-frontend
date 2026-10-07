@@ -165,6 +165,8 @@ export async function deleteSupplier(id: string): Promise<ActionResult> {
 
 export interface CategoryInput {
   name: string;
+  /** Delivery price class: small | medium | large | xl. */
+  delivery_size?: string;
   /** Null on a subcategory = inherit the parent's duty class. */
   duty_class: string | null;
   parent?: string | null;

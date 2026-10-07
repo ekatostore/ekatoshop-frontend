@@ -1,5 +1,15 @@
 import { MOMO_PROVIDERS, nationalPhone, type MomoProvider } from "@/features/shop/campaign-math";
 
+export interface DeliveryQuote {
+  method: "delivery" | "pickup";
+  available: boolean;
+  fee: string;
+  reason: string;
+  size?: string;
+  zone_label?: string;
+  pickup?: { available: boolean; location: string };
+}
+
 /**
  * Pure rules for checkout against the server contract (S1–S5, S12): reading
  * the quote, turning 409s into one clear next step, and choosing the payment
@@ -14,6 +24,8 @@ export interface Quote {
   quantity: number;
   subtotal: number;
   deliveryFee: number;
+  /** Why this delivery fee (size x zone), or pickup; available=false -> pickup only. */
+  delivery?: DeliveryQuote | null;
   walletApplied: number;
   total: number;
   amountDue: number;
@@ -44,6 +56,7 @@ export function parseQuote(raw: unknown): Quote | null {
     quantity,
     subtotal,
     deliveryFee: n(q.delivery_fee),
+    delivery: (rec(q.delivery) as DeliveryQuote | null) ?? null,
     walletApplied: n(q.wallet_applied),
     total: n(q.total),
     amountDue: q.amount_due !== undefined ? n(q.amount_due) : n(q.total),

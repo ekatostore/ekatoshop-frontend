@@ -53,9 +53,11 @@ describe("progress and badges", () => {
 });
 
 describe("money and phones", () => {
-  it("quotes like the join sheet: 2 × 4,250 + Accra 80 = 8,580", () => {
-    expect(localQuote({ ...base, committed_units: 78 }, 2, "Greater Accra")).toMatchObject({ unitPrice: 4250, subtotal: 8500, delivery: 80, total: 8580 });
-    expect(deliveryFee("Ashanti")).toBe(150);
+  it("quotes like the join sheet: 2 × 4,250 + medium to Greater Accra 90 = 8,590", () => {
+    expect(localQuote({ ...base, committed_units: 78 }, 2, "Greater Accra")).toMatchObject({ unitPrice: 4250, subtotal: 8500, delivery: 90, total: 8590 });
+    expect(deliveryFee("Ashanti")).toBe(180);                         // medium, rest of Ghana
+    expect(deliveryFee("Greater Accra", "large")).toBe(300);          // size matters
+    expect(deliveryFee("Ashanti", "xl")).toBe(0);                     // pickup only
   });
   it("detects the MoMo network from the number", () => {
     expect(momoProvider("024 551 7788")).toBe("mtn");

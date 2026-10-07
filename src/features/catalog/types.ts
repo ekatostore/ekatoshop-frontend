@@ -15,6 +15,8 @@ export interface DutyClass {
 }
 
 export interface Category {
+  /** Delivery price class: small | medium | large | xl ("" on a product = the category's). */
+  delivery_size?: string;
   id: string;
   name: string;
   parent: string | null;
@@ -78,6 +80,8 @@ export interface ProductMedia {
 }
 
 export interface Product {
+  /** Delivery price class: small | medium | large | xl ("" on a product = the category's). */
+  delivery_size?: string;
   id: string;
   sku_code: string;
   title: string;

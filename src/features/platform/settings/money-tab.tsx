@@ -10,6 +10,7 @@ import { ChoiceSetting, Grid, NumberSetting, SettingsCard, TextSetting, ToggleSe
 import { createPaymentMethod, testPaymentCharge } from "./payment-actions";
 import { type PaymentMethod, paymentStatusPill, PROVIDERS, SETTLEMENTS } from "./payment-types";
 import { useSettings } from "./settings-shell";
+import { DeliveryPricing } from "./delivery-pricing";
 
 const HEAD = "type-table-head whitespace-nowrap px-3 py-2.5 text-left";
 
@@ -140,9 +141,8 @@ export function MoneyTab({
 
       <SettingsCard title="Delivery pricing">
         <Grid>
-          <NumberSetting group="money" k="delivery_fee_accra" label="Accra" prefix="₵" />
-          <NumberSetting group="money" k="delivery_fee_other" label="Other regions" prefix="₵" />
-          <ChoiceSetting group="money" k="free_delivery_over" label="Free delivery over" />
+          <ChoiceSetting group="money" k="free_delivery_over" label="Free delivery over (small and medium items)" />
+          <DeliveryPricing />
         </Grid>
         <ToggleSetting
           group="money"

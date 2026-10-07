@@ -11,14 +11,17 @@ export type PaymentChannel = "mobile_money" | "bank" | "card_hosted";
 // A `type` (not `interface`): the schema types `ship_to` as a free-form JSON
 // object ({ [key: string]: unknown }), and TS only assigns object *type aliases*
 // - not interfaces - to an index signature.
-export type ShipTo = {
-  recipient_name: string;
-  phone: string;
-  address: string;
-  city: string;
-  region: string;
-  notes?: string;
-};
+export type ShipTo =
+  | {
+      recipient_name: string;
+      phone: string;
+      address: string;
+      city: string;
+      region: string;
+      notes?: string;
+    }
+  // Collect from the warehouse (free): who's collecting; the server fills in the place.
+  | { pickup: true; recipient_name: string; phone: string; notes?: string };
 
 export interface CheckoutOrder {
   id: string;

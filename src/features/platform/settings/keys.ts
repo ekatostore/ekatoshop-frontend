@@ -173,8 +173,11 @@ export const SETTING_KEYS: SettingKey[] = [
   { group: "money", key: "bank_transfer_hold_hours", type: "int", default: 2 },
   { group: "money", key: "held_account", type: "string", default: "" },
   { group: "money", key: "min_float_cover", type: "number", default: 1.05 },
-  { group: "money", key: "delivery_fee_accra", type: "number", default: 80 },
-  { group: "money", key: "delivery_fee_other", type: "number", default: 150 },
+  // Delivery = item size x zone (delivery-pricing.tsx); null = the built-in defaults.
+  { group: "money", key: "delivery_zones", type: "object", default: null },
+  { group: "money", key: "delivery_rates", type: "object", default: null },
+  { group: "money", key: "delivery_extra_unit", type: "object", default: null },
+  { group: "money", key: "pickup", type: "object", default: null },
   {
     group: "money",
     key: "free_delivery_over",
