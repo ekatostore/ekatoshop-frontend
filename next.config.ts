@@ -1,9 +1,11 @@
 import { withSentryConfig } from "@sentry/nextjs/config";   // moved here in @sentry/nextjs v11
 import type { NextConfig } from "next";
 
-// Content Security Policy - REPORT-ONLY first: browsers report what it would block
-// (console) without blocking. Once clean in production, rename the key to
-// "Content-Security-Policy" to enforce it.
+// Content Security Policy - ENFORCED (switched from report-only on 2026-10-07 after a
+// clean trial: no violations in production). Anything the browser loads from a host not
+// listed here is blocked. Adding a new third-party script, iframe, image host or API?
+// Add its host to the right directive below. To trial a change safely, temporarily send
+// it as "Content-Security-Policy-Report-Only" and watch the browser console.
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://js.paystack.co https://accounts.google.com https://challenges.cloudflare.com https://cloud.umami.is https://cdnjs.cloudflare.com",
@@ -19,7 +21,7 @@ const csp = [
 ].join("; ");
 
 const securityHeaders = [
-  { key: "Content-Security-Policy-Report-Only", value: csp },
+  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
