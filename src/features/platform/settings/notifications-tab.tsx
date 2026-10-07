@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 
 import { channelStatus } from "../channel-status";
 import type { ChannelConfig } from "../types";
-import { ChoiceSetting, Grid, NumberSetting, SettingsCard, ToggleSetting } from "./fields";
+import { ChoiceSetting, Grid, NumberSetting, SettingsCard, TextSetting, ToggleSetting } from "./fields";
 import { useSettings } from "./settings-shell";
 
 const HEAD = "type-table-head whitespace-nowrap px-3 py-2.5 text-left";
@@ -203,6 +203,20 @@ export function NotificationsTab({ channels, templates }: { channels: ChannelCon
         <p className="text-caption text-secondary-text">
           These are the team defaults. Each person can fine-tune theirs under My account → My notifications.
         </p>
+      </SettingsCard>
+
+      <SettingsCard title="Sign-in codes by text">
+        <TextSetting
+          group="notifications"
+          k="otp_allowed_countries"
+          label="Countries that can receive codes"
+          hint="Two-letter codes, comma-separated (e.g. GH,NG,GB,US). Ghana uses Sailup; other countries use Twilio - enable the same countries in Twilio's Geo permissions."
+        />
+        <Grid>
+          <NumberSetting group="notifications" k="otp_per_number_hour" label="Codes per number, per hour" />
+          <NumberSetting group="notifications" k="otp_per_number_day" label="Codes per number, per day" />
+          <NumberSetting group="notifications" k="otp_per_ip_hour" label="Codes per network, per hour" />
+        </Grid>
       </SettingsCard>
     </>
   );

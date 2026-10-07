@@ -217,6 +217,11 @@ export const SETTING_KEYS: SettingKey[] = [
 
   // ── Notifications ──
   { group: "notifications", key: "quiet_hours_start", type: "string", default: "21:00" },
+  // Sign-in codes by SMS: GH goes through Sailup, other countries through Twilio.
+  { group: "notifications", key: "otp_allowed_countries", type: "string", default: "GH" },
+  { group: "notifications", key: "otp_per_number_hour", type: "int", default: 5 },
+  { group: "notifications", key: "otp_per_number_day", type: "int", default: 10 },
+  { group: "notifications", key: "otp_per_ip_hour", type: "int", default: 20 },
   { group: "notifications", key: "quiet_hours_end", type: "string", default: "07:00" },
   { group: "notifications", key: "max_marketing_per_week", type: "int", default: 2 },
   {
