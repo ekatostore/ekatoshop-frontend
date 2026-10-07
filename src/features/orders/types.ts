@@ -9,6 +9,13 @@ export type EscrowState = "pending" | "held" | "released" | "refunded";
 export interface CustomerOrder {
   /** Delivered: the buyer can rate it (or edit their review). */
   can_review?: boolean;
+  /** Proof of delivery: shown while waiting to be handed over. */
+  handover_code?: string | null;
+  /** "Undo cancel": until when the buyer can undo a waiting cancellation. */
+  cancel_undo_until?: string | null;
+  ready_for_handover_at?: string | null;
+  /** Refunds > destination allows instant wallet credit when cancelling. */
+  refund_wallet_option?: boolean;
   review?: OwnReview | null;
   id: string;
   code: string;

@@ -37,6 +37,9 @@ export interface Payment {
 export type RefundStatus = "queued" | "processing" | "completed" | "failed";
 
 export interface AdminOrder {
+  /** Proof of delivery: ready, waiting for the buyer's code. */
+  ready_for_handover_at?: string | null;
+  handed_over_at?: string | null;
   id: string;
   code: string;
   customer: string;

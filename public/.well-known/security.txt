@@ -1,0 +1,5 @@
+# Found a security problem in Ekatostore? Please tell us privately first.
+Contact: mailto:security@ekatostore.com
+Expires: 2027-10-07T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://ekatostore.com/.well-known/security.txt

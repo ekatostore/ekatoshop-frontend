@@ -17,6 +17,9 @@ import { rawServerJson } from "@/lib/api/raw-server";
 import { cn } from "@/lib/cn";
 import { InstallApp } from "@/components/pwa/install-app";
 import { DataSaverCard } from "@/lib/lite/data-saver-card";
+import { PayoutNumberCard } from "@/features/account/components/payout-number-card";
+import { getPayoutState } from "@/features/account/payout-actions";
+import { YourDataCard } from "@/features/account/components/your-data-card";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Account" };
@@ -27,6 +30,7 @@ const ghs = (v: number) => `₵ ${Math.round(v).toLocaleString("en-GH")}`;
 export default async function AccountPage() {
   const me = await getCustomerMe();
   if (!me) redirect("/login?next=%2Faccount");
+  const payoutState = await getPayoutState().catch(() => null);
   const [addresses, methods, prefs, summary, orders, refunds, config, savedCount, openRequests] = await Promise.all([
     fetchAddresses(),
     fetchPaymentMethods(),
@@ -52,6 +56,7 @@ export default async function AccountPage() {
     { href: "/requests", label: "My requests", value: openRequests ? `${openRequests} open` : "", tone: "" },
     { href: "/account/refunds", label: "Refunds", value: pendingRefunds ? `${pendingRefunds} pending` : "", tone: "text-danger" },
     { href: "/install", label: "Install the app", value: "", tone: "" },
+    { href: "/account/security", label: "Security", value: "", tone: "" },
   ];
 
   return (
@@ -104,7 +109,9 @@ export default async function AccountPage() {
         <AddressesCard addresses={addresses} title="Delivery addresses" />
         <PaymentMethodsCard methods={methods} fallbackMomo={me.phone} title="Payment & payout methods" compact />
         {prefs ? <NotifPrefsCard prefs={prefs} /> : null}
+        {payoutState ? <PayoutNumberCard state={payoutState} /> : null}
         <DataSaverCard />
+        <YourDataCard />
         <InstallApp />
         <Panel className="p-0 lg:p-0" index={4}>
           <ul className="px-4">
@@ -130,7 +137,9 @@ export default async function AccountPage() {
           <PaymentMethodsCard methods={methods} fallbackMomo={me.phone} />
         </div>
         <div className="grid grid-cols-2 gap-5">
+          {payoutState ? <PayoutNumberCard state={payoutState} /> : <span />}
           <DataSaverCard />
+          <YourDataCard />
           <InstallApp />
         </div>
       </div>

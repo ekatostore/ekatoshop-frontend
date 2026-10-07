@@ -22,6 +22,7 @@ export const TOPIC_LABEL: Record<string, string> = {
   damaged: "Damaged",
   payment: "Payment",
   other: "Other",
+  scam: "Scam report",
 };
 
 type RawMsg = Parameters<typeof normalizeMessage>[0];

@@ -20,6 +20,8 @@ export type PermissionArea = (typeof PERMISSION_AREAS)[number];
 export type PermissionAction = "view" | "create" | "edit" | "approve";
 
 export interface StaffMe {
+  /** Two-step verification must be set up before using Ops (STAFF_2FA_REQUIRED). */
+  two_factor_required?: boolean;
   /** Profile photo; null → initials. */
   avatar_url?: string | null;
   id: string;

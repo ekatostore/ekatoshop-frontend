@@ -68,6 +68,10 @@ export function RefundsTab() {
       <SettingsCard title="Processing">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <ChoiceSetting group="refund" k="payout_batching" label="Payout batching" />
+          <NumberSetting group="refund" k="instant_limit" label="Instant refund limit" suffix="GHS" />
+          <NumberSetting group="refund" k="second_approval_from" label="Second approver from (payments and refunds)" suffix="GHS" />
+          <NumberSetting group="refund" k="review_after_refunds" label="Hold for review after" suffix="refunds in 30 days" />
+          <NumberSetting group="refund" k="low_balance_alert" label="Alert when Paystack balance is below" suffix="GHS" />
           <RetrySetting />
           <ChoiceSetting group="refund" k="approval_role" label="Approval required" />
         </div>

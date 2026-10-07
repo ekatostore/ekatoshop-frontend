@@ -110,6 +110,7 @@ export const HELP_SECTIONS: Array<{ title: string; items: HelpItem[] }> = [
       { id: "refund", title: "My refund hasn’t arrived", href: "/account/refunds", summary: "See where each refund is and fix a failed one.", keywords: ["refund", "money", "momo", "late", "failed", "payout", "back"] },
       { id: "address", title: "Change my delivery address", href: "/support/pick?for=address", summary: "Move a delivery before it leaves our warehouse.", keywords: ["address", "move", "location", "deliver", "wrong"] },
       { id: "damaged", title: "The item arrived damaged", href: "/support/pick?for=damaged", summary: "Report it with photos for a replacement or refund.", keywords: ["broken", "damage", "faulty", "wrong", "replace", "replacement", "return"] },
+      { id: "scam", title: "Someone asked me to pay outside the app", href: "/support/new?topic=scam", summary: "We never ask you to send money to a personal number. Tell us and we will act on it." },
     ],
   },
   {
@@ -140,13 +141,14 @@ export const TOPICS = [
   { key: "damaged", label: "Damaged item" },
   { key: "payment", label: "Payment" },
   { key: "other", label: "Something else" },
+  { key: "scam", label: "Report a scam" },
 ] as const;
 export type TopicKey = (typeof TOPICS)[number]["key"];
 
 /** "Refund for KG-09944", "Address change KG-10201" (as in the designs). */
 export function ticketSubject(topic: TopicKey, orderCode: string | null, body: string): string {
   if (orderCode) {
-    const label = { delivery: "Delivery for", refund: "Refund for", address: "Address change", damaged: "Damaged item", payment: "Payment for", other: "Question about" }[topic];
+    const label = { delivery: "Delivery for", refund: "Refund for", address: "Address change", damaged: "Damaged item", payment: "Payment for", other: "Question about", scam: "Scam report" }[topic];
     return `${label} ${orderCode}`;
   }
   const text = body.trim().replace(/\s+/g, " ");

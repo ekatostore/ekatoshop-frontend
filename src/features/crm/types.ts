@@ -29,6 +29,10 @@ export interface CustomerAddress {
 }
 
 export interface CustomerDetail extends CustomerRow {
+  /** Customer protections: locked with "Not you?", or a payout number needing review. */
+  payouts_frozen?: boolean;
+  payout_needs_review?: boolean;
+  payout_hold_until?: string | null;
   /** Profile photo; null → initials. */
   avatar_url?: string | null;
   referral_code: string;

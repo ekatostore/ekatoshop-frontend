@@ -18,6 +18,7 @@ const PLACEHOLDER: Record<TopicKey, string> = {
   damaged: "What’s damaged? Describe it and when it arrived.",
   payment: "What went wrong with the payment? Include the reference if you have it.",
   other: "How can we help?",
+  scam: "Who contacted you, what did they ask you to pay, and to which number? Never send money outside the app.",
 };
 
 /** Start a conversation: topic, optional order, message. Opens the thread when sent. */

@@ -84,6 +84,9 @@ export const OPS_NAV_GROUPS: OpsNavGroup[] = [
         badgeTone: "bad",
       },
       { label: "Refunds", href: "/ops/money", area: "refunds_payouts", badge: "openRefunds", badgeTone: "neutral" },
+      { label: "Approvals", href: "/ops/money/approvals", area: "refunds_payouts" },
+      { label: "Daily report", href: "/ops/money/daily-report", area: "ledger_finance" },
+      { label: "Disputes", href: "/ops/money/disputes", area: "ledger_finance" },
     ],
   },
   {

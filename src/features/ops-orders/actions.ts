@@ -72,6 +72,8 @@ export interface ManualPaymentInput {
   note?: string;
   /** Network or processor, e.g. "mtn_momo". Blank when not captured. */
   provider?: string;
+  /** MoMo: the number that paid (required for Mobile Money) - refunds go back to it. */
+  payer_phone?: string;
 }
 
 export async function recordManualPayment(

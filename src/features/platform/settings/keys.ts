@@ -117,6 +117,12 @@ export const SETTING_KEYS: SettingKey[] = [
   },
   { group: "refund", key: "payout_retry_attempts", type: "int", default: 2 },
   { group: "refund", key: "payout_retry_hours", type: "int", default: 24 },
+  // Fast refunds: sent within moments up to this amount; larger ones (or a risk rule) wait for approval.
+  { group: "refund", key: "instant_limit", type: "int", default: 2000 },
+  // Two-person rule: recorded payments and refunds at or above this wait for a second staff member.
+  { group: "refund", key: "second_approval_from", type: "int", default: 10000 },
+  { group: "refund", key: "review_after_refunds", type: "int", default: 3 },
+  { group: "refund", key: "low_balance_alert", type: "int", default: 5000 },
   {
     group: "refund",
     key: "approval_role",

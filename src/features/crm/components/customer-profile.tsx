@@ -15,6 +15,7 @@ import { formatNational } from "@/lib/format/phone";
 
 import type { Lifetime } from "../profile";
 import type { CustomerAddress, CustomerDetail } from "../types";
+import { CustomerSafety } from "./customer-safety";
 
 const HEAD = "type-table-head whitespace-nowrap px-3 py-2.5 text-left";
 const cedi = (p: number) => `₵ ${formatPesewasWhole(p)}`;
@@ -242,6 +243,7 @@ export function CustomerSidebar({
   ];
   return (
     <div className="flex flex-col gap-4">
+      <CustomerSafety id={customer.id} frozen={customer.payouts_frozen} needsReview={customer.payout_needs_review} />
       <section className="rounded-card border border-border-card bg-surface p-5">
         <div className="flex items-center gap-3 border-border-hairline border-b pb-4">
           <Avatar name={name} src={customer.avatar_url} size="lg" className="size-12 bg-primary font-bold text-body-lg text-primary-foreground" />

@@ -8,6 +8,7 @@ import type { OpsNavCounts } from "@/features/ops/nav";
 import { supportUnreadCount } from "@/features/ops-support/queries";
 import { getCampaignFunnel, getOperations } from "@/features/platform/queries";
 import { moqQueueCount } from "@/features/fulfilment/moq";
+import { TwoFactorGate } from "@/features/ops/components/two-factor-gate";
 
 /**
  * Console shell. `requireStaffMe` is the session gate (→ /ops/session-expired
@@ -20,13 +21,15 @@ import { moqQueueCount } from "@/features/fulfilment/moq";
  */
 export default async function OpsConsoleLayout({ children }: { children: ReactNode }) {
   const me = await requireStaffMe();
+  // Until two-step verification is on, the API refuses Ops data - skip the counts.
+  const gated = Boolean(me.two_factor_required);
 
   const [ops, camp, supportUnread, requests, moqQueue] = await Promise.all([
-    can(me, "orders_customers", "view") ? getOperations().catch(() => null) : Promise.resolve(null),
-    can(me, "campaigns", "view") ? getCampaignFunnel().catch(() => null) : Promise.resolve(null),
-    can(me, "messaging", "view") ? supportUnreadCount() : Promise.resolve(undefined),
-    can(me, "campaigns", "view") ? demandCounts() : Promise.resolve(null),
-    can(me, "campaigns", "view") ? moqQueueCount() : Promise.resolve(null),
+    !gated && can(me, "orders_customers", "view") ? getOperations().catch(() => null) : Promise.resolve(null),
+    !gated && can(me, "campaigns", "view") ? getCampaignFunnel().catch(() => null) : Promise.resolve(null),
+    !gated && can(me, "messaging", "view") ? supportUnreadCount() : Promise.resolve(undefined),
+    !gated && can(me, "campaigns", "view") ? demandCounts() : Promise.resolve(null),
+    !gated && can(me, "campaigns", "view") ? moqQueueCount() : Promise.resolve(null),
   ]);
 
   const counts: OpsNavCounts = {
@@ -48,6 +51,7 @@ export default async function OpsConsoleLayout({ children }: { children: ReactNo
       isSuperuser={me.is_superuser}
       counts={counts}
     >
+      <TwoFactorGate required={gated} />
       {children}
     </OpsShell>
   );

@@ -1,7 +1,25 @@
 import { withSentryConfig } from "@sentry/nextjs/config";   // moved here in @sentry/nextjs v11
 import type { NextConfig } from "next";
 
+// Content Security Policy - REPORT-ONLY first: browsers report what it would block
+// (console) without blocking. Once clean in production, rename the key to
+// "Content-Security-Policy" to enforce it.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://js.paystack.co https://accounts.google.com https://challenges.cloudflare.com https://cloud.umami.is https://cdnjs.cloudflare.com",
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://api.ekatostore.com https://api.cloudinary.com https://*.ingest.sentry.io https://*.sentry.io https://api.paystack.co https://accounts.google.com https://cloud.umami.is https://challenges.cloudflare.com",
+  "frame-src https://checkout.paystack.com https://standard.paystack.co https://accounts.google.com https://challenges.cloudflare.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://checkout.paystack.com",
+  "object-src 'none'",
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy-Report-Only", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

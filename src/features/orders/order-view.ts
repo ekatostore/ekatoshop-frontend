@@ -33,6 +33,12 @@ export interface OrderRefund {
   /** Backend name for the due date (A4); normalised into sla_due_at. */
   expected_by?: string | null;
   completed_at?: string | null;
+  id?: string;
+  /** Refund tracker: Requested -> Sent -> Received, plus the reference to quote. */
+  requested_at?: string | null;
+  sent_at?: string | null;
+  held_for_review?: boolean;
+  reference?: string | null;
 }
 
 export interface Step {

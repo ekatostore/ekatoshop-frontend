@@ -26,6 +26,8 @@ export function RecordPaymentDialog({
   const [amount, setAmount] = useState("");
   const [channel, setChannel] = useState<PaymentChannel>("mobile_money");
   const [reference, setReference] = useState("");
+  // MoMo: the number that paid - refunds go back to it (required for Mobile Money).
+  const [payerPhone, setPayerPhone] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -37,12 +39,13 @@ export function RecordPaymentDialog({
         channel,
         reference: reference.trim() || undefined,
         note: note.trim() || undefined,
+        payer_phone: channel === "mobile_money" ? payerPhone.trim() : undefined,
       });
       if (!res.ok) {
-        setError(res.error.detail);
+        setError(res.error.fieldErrors?.payer_phone?.[0] ?? res.error.detail);
         return;
       }
-      toast.success("Payment recorded");
+      toast.success((res.data as { status?: string } | undefined)?.status === "awaiting_approval" ? "Sent for a second approval (Money → Approvals)" : "Payment recorded");
       onClose();
       router.refresh();
     });
@@ -85,6 +88,11 @@ export function RecordPaymentDialog({
             )}
           </Field>
         </div>
+        {channel === "mobile_money" ? (
+          <Field quiet label="Paying MoMo number" hint="The number the money came from. Refunds go back to this number.">
+            {(f) => <Input {...f} value={payerPhone} onChange={(e) => setPayerPhone(e.target.value)} inputMode="tel" placeholder="024 000 0000" />}
+          </Field>
+        ) : null}
         <Field quiet label="Reference (optional)">
           {(f) => <Input {...f} value={reference} onChange={(e) => setReference(e.target.value)} />}
         </Field>

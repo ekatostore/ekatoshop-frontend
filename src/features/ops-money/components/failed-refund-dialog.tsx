@@ -87,7 +87,7 @@ export function FailedRefundDialog({
           setError(res.error.detail);
           return;
         }
-        toast.success(`${refund.code} converted to wallet credit`);
+        toast.success(res.data === "awaiting_approval" ? "Sent for a second approval (Money → Approvals)" : `${refund.code} converted to wallet credit`);
       }
       onClose();
       router.refresh();

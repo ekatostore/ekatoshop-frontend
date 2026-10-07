@@ -10,6 +10,9 @@ export type Resolution = "retry" | "manual_number" | "store_credit";
 
 export interface Refund {
   id: string;
+  /** Over the instant limit or a risk rule: sent only when staff approve (Process). */
+  held_for_review?: boolean;
+  review_reason?: string;
   code: string;
   order: string;
   order_code: string;

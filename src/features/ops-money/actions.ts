@@ -24,13 +24,14 @@ function fail(error: unknown): { ok: false; error: ActionError } {
   };
 }
 
-export async function processRefund(refundId: string): Promise<ActionResult> {
+/** data = "awaiting_approval" when the amount needs a second person (two-person rule). */
+export async function processRefund(refundId: string): Promise<ActionResult<"awaiting_approval" | undefined>> {
   try {
     const api = await serverApi("staff");
-    await unwrap(
+    const res = (await unwrap(
       api.POST("/api/v1/finance/refunds/{refund_id}/process/", { params: { path: { refund_id: refundId } } }),
-    );
-    return { ok: true, data: undefined };
+    )) as { status?: string } | undefined;
+    return { ok: true, data: res?.status === "awaiting_approval" ? "awaiting_approval" : undefined };
   } catch (error) {
     return fail(error);
   }
@@ -81,15 +82,17 @@ export async function resolveRefund(
   resolution: Resolution,
   newNumber: string,
   note = "",
-): Promise<ActionResult> {
+): Promise<ActionResult<"awaiting_approval" | undefined>> {
   try {
     const api = await serverApi("staff");
-    await unwrap(
+    const res = (await unwrap(
       api.POST("/api/v1/finance/refunds/{refund_id}/resolve/", {
         params: { path: { refund_id: refundId } },
         body: { resolution, new_number: newNumber ?? "", note },
       }),
-    );
+    )) as { status?: string } | undefined;
+    // Waiting for a second approver: nothing has happened yet - don't tell the buyer it has.
+    if (res?.status === "awaiting_approval") return { ok: true, data: "awaiting_approval" };
     // Tell the buyer in the refund's conversation (best effort; never fails the resolution).
     const refund = await getRefund(refundId).catch(() => null);
     await postRefundEvent(refundId, refundEventText(resolution, { amount: refund?.amount ?? null, newNumber: newNumber || null, provider: newNumber ? momoProvider(newNumber) : null }));

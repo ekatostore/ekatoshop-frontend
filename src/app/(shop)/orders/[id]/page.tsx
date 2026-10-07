@@ -19,6 +19,9 @@ import { getCustomerMe } from "@/features/shop/customer-session";
 import { fetchAddresses, fetchCatalog, fetchCategoryList } from "@/features/shop/server";
 import { cn } from "@/lib/cn";
 import { ReviewCard } from "@/features/reviews/review-card";
+import { HandoverCode } from "@/features/orders/components/handover-code";
+import { RefundTracker } from "@/features/orders/components/refund-tracker";
+import { UndoCancel } from "@/features/orders/components/undo-cancel";
 
 export const dynamic = "force-dynamic";
 
@@ -208,6 +211,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <Panel className="lg:hidden" index={0}>{product}</Panel>
 
           {/* Delivered: rate it - verified reviews help the next buyers of this product. */}
+          {o.handover_code ? <HandoverCode code={o.handover_code} /> : null}
+          {o.cancel_undo_until ? <UndoCancel orderId={o.id} until={o.cancel_undo_until} /> : null}
+          {o.refund ? <RefundTracker refund={o.refund} /> : null}
           {o.can_review ? <ReviewCard orderId={o.id} productTitle={o.campaign_title} initial={o.review ?? null} /> : null}
 
           {/* Phone: vertical status */}

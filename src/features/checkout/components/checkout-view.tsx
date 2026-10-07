@@ -10,6 +10,7 @@ import { toE164 } from "@/lib/format/phone";
 import { currentBand, deliveryFee, deliveryLabel, ghs, momoProvider, MOMO_PROVIDERS, nationalPhone, split, tierBands, type MomoProvider, dayMonth } from "@/features/shop/campaign-math";
 import { ProductImage, ProgressTicks, useServerNow } from "@/features/shop/components/campaign-ui";
 import type { ShopCampaign } from "@/features/shop/types";
+import { StepUpDialog } from "./step-up-dialog";
 
 import { payOrder, placeOrder, quoteCheckout, saveAddress, submitMomoOtp, type Destination, type PayMethod } from "../actions";
 import { nextScreen, readConflict, type PaymentResponse, type Quote } from "../checkout-flow";
@@ -300,6 +301,8 @@ function TransferDialog({ step, onPaid, onClose }: { step: PaymentStep; onPaid: 
 /* ───────── Checkout ───────── */
 
 export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedWallets = [], refundSlaDays, serverNow, initialQuote, transferEnabled, walletBalance, autoPay = false }: Props) {
+  // New device + new address / big wallet spend: "Confirm it's you" before paying.
+  const [stepUp, setStepUp] = useState(false);
   const router = useRouter();
   const localBand = currentBand(c);
   const bands = tierBands(c);
@@ -477,7 +480,11 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
         },
         idemKey(),
       );
-      if (!res.ok) return handleConflict(res.error);
+      if (!res.ok) {
+        // New device + new address / big wallet spend: confirm with a code, then pay again.
+        if (res.error.code === "step_up_required") return void setStepUp(true);
+        return handleConflict(res.error);
+      }
       const { order: o, payment } = res.data;
       const next = { id: o.id, code: o.code, access_code: payment.access_code, authorization_url: payment.authorization_url };
       setOrder(next);
@@ -678,6 +685,8 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
             <button type="button" data-needs-network onClick={pay} disabled={placing || quoting} className="h-12 rounded-btn bg-primary font-bold text-body-lg text-primary-foreground transition-transform hover:bg-primary/90 active:scale-[0.98] disabled:opacity-60">
               {payLabel}
             </button>
+          <p className="mt-2 text-center text-caption text-muted">We never ask you to pay into a personal number. Every payment happens here.</p>
+          <StepUpDialog open={stepUp} onClose={() => setStepUp(false)} onConfirmed={() => { setStepUp(false); pay(); }} />
             <p className="text-center text-caption text-secondary-text">
               Refunded in full within {refundSlaDays} working days if MOQ isn’t reached by {dayMonth(c.deadline)}.
             </p>
@@ -689,6 +698,7 @@ export function CheckoutView({ campaign: c, qty, me, address, savedCards, savedW
         <button type="button" data-needs-network onClick={pay} disabled={placing || quoting} className="h-12 w-full rounded-btn bg-primary font-bold text-body-lg text-primary-foreground transition-transform active:scale-[0.98] disabled:opacity-60">
           {payLabel}
         </button>
+          <p className="mt-2 text-center text-caption text-muted">We never ask you to pay into a personal number. Every payment happens here.</p>
       </div>
 
       {dialog && order && dialog.kind === "transfer" ? <TransferDialog step={dialog.step} onPaid={() => goConfirmed(order.id)} onClose={() => setDialog(null)} /> : null}

@@ -18,6 +18,7 @@ export type FeedKind =
   | "campaign_failed"
   | "new_campaign"
   | "price_drop"
+  | "cancel_too_late"
   | "support_reply"
   | "account";
 export type FeedCategory = "orders" | "campaigns" | "refunds" | "account";
@@ -71,6 +72,7 @@ export const DOT: Record<FeedKind, string> = {
   campaign_failed: "bg-signal-bad",
   new_campaign: "bg-muted/60",
   price_drop: "bg-signal-good",
+  cancel_too_late: "bg-signal-warn",
   support_reply: "bg-accent",
   account: "bg-muted/60",
 };

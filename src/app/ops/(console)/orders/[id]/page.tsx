@@ -22,6 +22,7 @@ import { OpsPageBar, PageBarTitle } from "@/features/ops/components/page-bar";
 import { guardArea } from "@/features/ops/guard";
 import { formatGhs } from "@/lib/format/money";
 import { formatNational } from "@/lib/format/phone";
+import { HandOver } from "@/features/ops-orders/components/hand-over";
 
 export const dynamic = "force-dynamic";
 
@@ -137,6 +138,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           />
         }
       />
+      {order.ready_for_handover_at && order.status !== "delivered" ? <HandOver orderId={order.id} /> : null}
 
       {/* Status on phones, where the bar hides the badge */}
       <div className="flex gap-1.5 sm:hidden">

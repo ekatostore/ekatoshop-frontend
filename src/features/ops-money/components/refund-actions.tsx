@@ -27,7 +27,7 @@ export function RefundActions({ refund, canMoney }: { refund: Refund; canMoney: 
         setError(res.error.detail);
         return;
       }
-      toast.success("Refund submitted to the provider");
+      toast.success(res.data === "awaiting_approval" ? "Sent for a second approval (Money → Approvals)" : "Refund submitted to the provider");
       router.refresh();
     });
   }
@@ -35,9 +35,14 @@ export function RefundActions({ refund, canMoney }: { refund: Refund; canMoney: 
   return (
     <div className="flex flex-wrap gap-2">
       {error ? <Callout tone="error" className="w-full">{error}</Callout> : null}
+      {refund.status === "queued" && refund.held_for_review ? (
+        <Callout tone="warn" className="w-full">
+          Held for review: {refund.review_reason || "needs a check"}. Sending it records your approval.
+        </Callout>
+      ) : null}
       {refund.status === "queued" ? (
         <Button size="desktop" loading={pending} onClick={process}>
-          Process now
+          {refund.held_for_review ? "Approve and send" : "Process now"}
         </Button>
       ) : null}
       {refund.status === "failed" ? (

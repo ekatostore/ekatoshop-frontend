@@ -43,6 +43,7 @@ export function cancelFacts(o: OrderX, c: ShopCampaign | null, refundDays: { min
     amount: Number(o.total_amount),
     destination: payTarget(o),
     toCredit: Math.min(Number(o.total_amount), Number(o.wallet_applied ?? 0) || 0),
+    allowWallet: Boolean(o.refund_wallet_option),
     refundDays,
     moqTarget: c?.moq_target ?? o.campaign_progress?.target ?? null,
     // The price released is the one this buyer locked; "still current" compares with the campaign now.
