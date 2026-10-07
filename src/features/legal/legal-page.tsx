@@ -24,14 +24,16 @@ export function LegalPage({ doc, related }: { doc: LegalDoc; related: { href: st
         </nav>
       </header>
 
-      <section aria-labelledby="short-version" className="rounded-card border border-callout-info-border bg-callout-info p-5 sm:p-7">
-        <h2 id="short-version" className="font-bold text-callout-info-fg text-title-lg">The short version</h2>
-        <ul className="mt-3 flex max-w-[72ch] list-disc flex-col gap-2 pl-5 text-body-lg text-callout-info-fg leading-7 marker:text-callout-info-fg/60">
-          {doc.summary.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </section>
+      {doc.summary.length ? (
+        <section aria-labelledby="short-version" className="rounded-card border border-callout-info-border bg-callout-info p-5 sm:p-7">
+          <h2 id="short-version" className="font-bold text-callout-info-fg text-title-lg">The short version</h2>
+          <ul className="mt-3 flex max-w-[72ch] list-disc flex-col gap-2 pl-5 text-body-lg text-callout-info-fg leading-7 marker:text-callout-info-fg/60">
+            {doc.summary.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
         <nav aria-label="On this page" className="hidden lg:block print:hidden">

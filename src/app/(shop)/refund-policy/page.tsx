@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getPublicConfig } from "@/features/auth/public-info";
 import { supportHref } from "@/features/auth/flow";
 import { rawServerJson } from "@/lib/api/raw-server";
+import { refundPolicyDoc } from "@/features/legal/refund";
+import { LegalPage } from "@/features/legal/legal-page";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -14,6 +16,8 @@ export const metadata: Metadata = pageMetadata({
 interface RefundPolicy {
   language: string;
   text: string;
+  /** When the refund settings were last saved (ISO). */
+  updated_at?: string | null;
   is_translation?: boolean;
   legal_text?: string;
 }
@@ -39,20 +43,33 @@ export default async function RefundPolicyPage() {
   const [loaded, config] = await Promise.all([loadPolicy(), getPublicConfig()]);
   const help = supportHref(config.support, "Hi, I have a question about a refund on Ekatostore.");
 
+  if (loaded.state === "ok") {
+    // Same look as /terms and /privacy: the plain text from Ops becomes headed sections.
+    const updated = (loaded.policy.updated_at ?? new Date().toISOString()).slice(0, 10);
+    return (
+      <>
+        <LegalPage
+          doc={refundPolicyDoc(loaded.policy.text, updated)}
+          related={[
+            { href: "/terms", label: "Group-buy terms" },
+            { href: "/privacy", label: "Privacy policy" },
+            { href: "/how-it-works", label: "How it works" },
+          ]}
+        />
+        {loaded.policy.is_translation && loaded.policy.legal_text ? (
+          <details className="mx-auto mt-5 w-full max-w-[1040px] rounded-card border border-border-card bg-surface p-5 text-body text-secondary-text">
+            <summary className="cursor-pointer font-semibold text-accent">Read the English version (the legal text)</summary>
+            <div className="mt-2 whitespace-pre-line leading-6">{loaded.policy.legal_text}</div>
+          </details>
+        ) : null}
+      </>
+    );
+  }
+
   return (
     <article className="mx-auto flex max-w-prose flex-col gap-4 rounded-card border border-border-card bg-surface p-5 sm:p-8">
       <h1 className="font-bold text-display text-ink">Refund policy</h1>
-      {loaded.state === "ok" ? (
-        <>
-          <div className="whitespace-pre-line text-body-lg text-ink leading-7">{loaded.policy.text}</div>
-          {loaded.policy.is_translation && loaded.policy.legal_text ? (
-            <details className="text-body text-secondary-text">
-              <summary className="cursor-pointer font-semibold text-accent">Read the English version (the legal text)</summary>
-              <div className="mt-2 whitespace-pre-line leading-6">{loaded.policy.legal_text}</div>
-            </details>
-          ) : null}
-        </>
-      ) : loaded.state === "empty" ? (
+      {loaded.state === "empty" ? (
         <p className="text-body-lg text-secondary-text">
           Our full refund policy hasn’t been published yet.{" "}
           {help ? (
