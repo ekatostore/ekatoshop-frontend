@@ -210,7 +210,7 @@ export function NotificationsTab({ channels, templates }: { channels: ChannelCon
           group="notifications"
           k="otp_allowed_countries"
           label="Countries that can receive codes"
-          hint="Two-letter codes, comma-separated (e.g. GH,NG,GB,US). Ghana uses Sailup; other countries use Twilio - enable the same countries in Twilio's Geo permissions."
+          hint="Two-letter codes, comma-separated (e.g. GH,NG,GB,CN). Phone fields offer exactly these countries. Ghana uses Sailup; others use Twilio - enable the same countries in Twilio's Geo permissions."
         />
         <Grid>
           <NumberSetting group="notifications" k="otp_per_number_hour" label="Codes per number, per hour" />
