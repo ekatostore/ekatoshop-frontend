@@ -4,6 +4,8 @@ import createClient, { type Middleware } from "openapi-fetch";
 
 import { unstable_rethrow } from "next/navigation";
 
+import { redirectIfTwoFactorRequired } from "./two-factor";
+
 import { env } from "@/env";
 import { getSessionToken, type Principal } from "@/lib/auth/session";
 
@@ -13,7 +15,7 @@ import { clientForwardHeaders } from "./forward";
 import type { paths } from "./schema";
 
 /**
- * Server-side API client. Runs in RSC, route handlers and Server Actions -
+ * Server-side API client. Runs in RSC, route handlers and Server Actions - 
  * the only place that talks to Django directly.
  *
  *   const api = await serverApi("customer");
@@ -101,6 +103,7 @@ export async function unwrap<T>(
   }
 
   if (result.error !== undefined || !result.response.ok) {
+    await redirectIfTwoFactorRequired(result.response.status, result.error);
     throw normalizeApiError(result.response.status, result.error);
   }
   // On success `data` is the response body; openapi-fetch's union can still type

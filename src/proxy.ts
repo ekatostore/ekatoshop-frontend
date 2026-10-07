@@ -75,8 +75,11 @@ function route(request: NextRequest): NextResponse {
       url.search = `?next=${encodeURIComponent(pathname + search)}`;
       return NextResponse.redirect(url);
     }
-    // The ops console is never indexed, signed in or not.
-    const response = NextResponse.next();
+    // The ops console is never indexed, signed in or not. x-pathname lets server code
+    // know the page (the 2FA redirect skips the account page, where 2FA is set up).
+    const forwarded = new Headers(request.headers);
+    forwarded.set("x-pathname", pathname);
+    const response = NextResponse.next({ request: { headers: forwarded } });
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   }

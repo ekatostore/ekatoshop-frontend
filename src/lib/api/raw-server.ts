@@ -2,6 +2,8 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 
+import { redirectIfTwoFactorRequired } from "./two-factor";
+
 import { env } from "@/env";
 import { getSessionToken, type Principal } from "@/lib/auth/session";
 
@@ -40,7 +42,11 @@ export async function rawServerJson<T>(
     },
   });
 
-  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+  if (!response.ok) {
+    const body: unknown = response.status === 403 ? await response.json().catch(() => undefined) : undefined;
+    await redirectIfTwoFactorRequired(response.status, body);
+    throw new Error(`${response.status} ${response.statusText}`);
+  }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
@@ -73,7 +79,7 @@ export async function rawServerCall<T>(
       cache: "no-store",
       headers: {
         Accept: "application/json",
-        ...forwarded,
+      ...forwarded,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(rest.body ? { "Content-Type": "application/json" } : {}),
         ...rest.headers,
@@ -94,6 +100,7 @@ export async function rawServerCall<T>(
     } catch {
       body = undefined;
     }
+    await redirectIfTwoFactorRequired(response.status, body);
     throw normalizeApiError(response.status, body);
   }
   if (response.status === 204) return undefined as T;
