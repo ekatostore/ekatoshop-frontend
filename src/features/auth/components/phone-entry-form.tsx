@@ -13,6 +13,7 @@ import { startCustomerAuth } from "../actions";
 import { useChallenge } from "../turnstile";
 import type { ActionError } from "../types";
 import { AuthFormError } from "./auth-form-error";
+import { SmsConsentNote } from "./sms-consent";
 
 const schema = z.object({
   phone: z.string().refine((v) => Boolean(toE164(v)), "Enter a valid Ghana mobile number."),
@@ -79,6 +80,7 @@ export function PhoneEntryForm({ next }: { next: string }) {
           />
         )}
       </Field>
+      <SmsConsentNote />
       <Button type="submit" size="mobile" block loading={pending} className="lg:h-11">
         Send code
       </Button>

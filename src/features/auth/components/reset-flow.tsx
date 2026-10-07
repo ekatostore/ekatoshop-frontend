@@ -18,6 +18,7 @@ import { useWebOtp } from "../use-web-otp";
 import { AuthFormError } from "./auth-form-error";
 import { AuthHeading, AuthShell } from "./auth-shell";
 import { LockedPanel, ResendRow } from "./code-states";
+import { SmsConsentNote } from "./sms-consent";
 
 /** Errors from confirm that mean "the code is the problem" → send the buyer back to it. */
 const CODE_ERRORS = new Set(["invalid_code", "code_expired", "no_challenge", "code_locked"]);
@@ -245,6 +246,7 @@ export function ResetFlow({
             />
           )}
         </Field>
+        <SmsConsentNote />
         {emailOption && e164Typed ? (
           <div role="radiogroup" aria-label="Send the code by" className="grid grid-cols-2 gap-2.5">
             {([

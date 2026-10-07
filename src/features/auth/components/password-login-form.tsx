@@ -13,6 +13,7 @@ import { useChallenge } from "../turnstile";
 import { isEmail } from "../flow";
 import { fieldError, type ActionError } from "../types";
 import { AuthFormError } from "./auth-form-error";
+import { SmsConsentNote } from "./sms-consent";
 
 type Tab = "phone" | "email";
 
@@ -167,20 +168,23 @@ export function PasswordLoginForm({ next, initialPhone = "", emailCodeEnabled = 
         ) : null}
 
         {tab === "phone" ? (
-          <Field label="Phone number" error={idError ?? undefined}>
-            {(f) => (
-              <PhoneInput
-                {...f}
-                value={phone}
-                onValueChange={(v) => {
-                  setPhone(v);
-                  setIdError(null);
-                }}
-                invalid={Boolean(idError)}
-                autoComplete="username"
-              />
-            )}
-          </Field>
+          <>
+            <Field label="Phone number" error={idError ?? undefined}>
+              {(f) => (
+                <PhoneInput
+                  {...f}
+                  value={phone}
+                  onValueChange={(v) => {
+                    setPhone(v);
+                    setIdError(null);
+                  }}
+                  invalid={Boolean(idError)}
+                  autoComplete="username"
+                />
+              )}
+            </Field>
+            <SmsConsentNote />
+          </>
         ) : (
           <Field label="Email" error={idError ?? undefined}>
             {(f) => (

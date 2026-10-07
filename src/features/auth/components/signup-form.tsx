@@ -16,6 +16,7 @@ import { loadSignupDraft, saveSignupDraft } from "../signup-draft";
 import { fieldError, type ActionError } from "../types";
 import { revealField, TERMS_REQUIRED } from "../form-errors";
 import { AuthFormError } from "./auth-form-error";
+import { SmsConsentNote } from "./sms-consent";
 
 type Errors = Partial<Record<"full_name" | "phone" | "email" | "password" | "terms", string>>;
 
@@ -161,6 +162,7 @@ export function SignupForm({
             <PhoneInput {...f} value={phone} onValueChange={(v) => { setPhone(v); clear("phone"); }} invalid={Boolean(errors.phone)} />
           )}
         </Field>
+        <SmsConsentNote />
       </div>
 
       <div data-field="email">

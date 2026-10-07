@@ -9,7 +9,7 @@ import type { LegalDoc, LegalFacts } from "./types";
 export function privacyDoc(f: LegalFacts): LegalDoc {
   return {
     title: "Privacy policy",
-    updated: "2026-10-02",
+    updated: "2026-10-07",
     intro:
       "This policy explains what personal data Ekatostore collects, why, who we share it with, and the choices and rights you have. It applies to our website, app and support channels.",
     summary: [
@@ -81,6 +81,20 @@ export function privacyDoc(f: LegalFacts): LegalDoc {
             ],
           },
           "Suppliers and manufacturers receive bulk order details only - never your name, number or address. We don’t sell your personal data, and we don’t share it for other companies’ advertising.",
+        ],
+      },
+      {
+        id: "text-messages",
+        title: "Text messages (SMS)",
+        blocks: [
+          "We use your mobile number to send one-time codes (to sign up, sign in and confirm account changes) and updates about orders you placed, such as payment received, refund sent or ready for pickup. We don’t send marketing texts.",
+          {
+            list: [
+              "We do not share or sell your mobile number or your SMS consent with third parties or affiliates for marketing or promotional purposes.",
+              "Our SMS providers (Sailup in Ghana, Twilio elsewhere) receive your number only to deliver our messages to you.",
+              "Reply STOP to any message to stop non-essential texts, or HELP for help. Message and data rates may apply.",
+            ],
+          },
         ],
       },
       {

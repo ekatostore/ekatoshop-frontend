@@ -9,7 +9,7 @@ export function termsDoc(f: LegalFacts): LegalDoc {
   const cancel = f.cancelRefundDays.min === f.cancelRefundDays.max ? `${f.cancelRefundDays.min}` : `${f.cancelRefundDays.min} to ${f.cancelRefundDays.max}`;
   return {
     title: "Group-buy terms",
-    updated: "2026-09-29",
+    updated: "2026-10-07",
     intro:
       "These terms explain how buying on Ekatostore works and what we each agree to. They apply every time you use the site or app, join a group buy, or request a product. Please read them with our refund policy and privacy policy.",
     summary: [
@@ -39,6 +39,21 @@ export function termsDoc(f: LegalFacts): LegalDoc {
               "Your account is tied to a Ghanaian mobile number, which we verify with a one-time code. Refunds and delivery updates are sent to the details on your account, so keep them up to date.",
               "Keep your codes and password private. You’re responsible for activity on your account; tell us straight away if you think someone else has used it.",
               "One account per person. We may suspend or close accounts used for fraud, abuse of refunds or promotions, or anything unlawful.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "text-messages",
+        title: "Text messages (SMS)",
+        blocks: [
+          "By giving us your mobile number and requesting a code, you agree to receive text messages from Ekatostore: one-time codes to sign up, sign in and confirm account changes, and updates about orders you placed. We don’t send marketing texts.",
+          {
+            list: [
+              "How often: codes only when you request one; order updates when something changes on your order.",
+              "Message and data rates may apply, depending on your mobile plan.",
+              "Reply STOP to stop non-essential texts. Reply HELP, or message us through Help in the app, for help.",
+              "Mobile carriers aren’t liable for delayed or undelivered messages.",
             ],
           },
         ],

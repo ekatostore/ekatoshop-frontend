@@ -16,6 +16,7 @@ import { revealField, TERMS_REQUIRED } from "../form-errors";
 import { AuthFormError } from "./auth-form-error";
 import { AuthHeading, InfoCard } from "./auth-shell";
 import { LockedPanel, ResendRow } from "./code-states";
+import { SmsConsentNote } from "./sms-consent";
 
 /** The ticket is spent or expired (15 minutes) - the buyer must press Google again. */
 const TICKET_ERRORS = new Set(["google_ticket_invalid", "google_ticket_expired", "invalid_ticket", "ticket_expired"]);
@@ -205,6 +206,7 @@ export function GooglePhoneForm({ next, termsUrl }: { next: string; termsUrl: st
             />
           )}
         </Field>
+        <SmsConsentNote />
         <Button type="submit" size="mobile" block loading={pending} className="lg:h-11">
           Send code
         </Button>
