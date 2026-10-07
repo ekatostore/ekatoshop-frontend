@@ -33,7 +33,6 @@ export function MoneyTab({
   const threshold = s.get<number>("money", "fx_recheck_threshold_pct");
   const holdHours = s.get<number>("money", "bank_transfer_hold_hours");
   const minCover = s.get<number>("money", "min_float_cover");
-  const pickup = s.get<boolean>("money", "warehouse_pickup_enabled");
 
   return (
     <>
@@ -140,16 +139,7 @@ export function MoneyTab({
       </SettingsCard>
 
       <SettingsCard title="Delivery pricing">
-        <Grid>
-          <ChoiceSetting group="money" k="free_delivery_over" label="Free delivery over (small and medium items)" />
-          <DeliveryPricing />
-        </Grid>
-        <ToggleSetting
-          group="money"
-          k="warehouse_pickup_enabled"
-          title="Let buyers collect from the Spintex warehouse"
-          hint={pickup ? "On - ₵0 pickup is offered at checkout." : "Off - turn on to offer ₵0 pickup at checkout."}
-        />
+        <DeliveryPricing />
       </SettingsCard>
 
       {adding ? <AddPaymentMethodDialog onClose={() => setAdding(false)} /> : null}
