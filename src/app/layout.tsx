@@ -12,6 +12,7 @@ import { liteInitScript } from "@/lib/lite/lite";
 import { DEFAULT_DESCRIPTION, isProductionSite, NOINDEX, SITE_LOCALE, SITE_NAME } from "@/lib/seo";
 import { palette } from "@/styles/tokens";
 import { ServiceWorker } from "@/components/pwa/service-worker";
+import { ZodConfig } from "@/components/zod-config";
 
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </ThemeProvider>
         <Toaster />
         <ServiceWorker />
+        <ZodConfig />
         {env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && isProductionSite() ? (
           <UmamiAnalytics websiteId={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID} scriptUrl={env.NEXT_PUBLIC_UMAMI_SCRIPT_URL} />
         ) : null}

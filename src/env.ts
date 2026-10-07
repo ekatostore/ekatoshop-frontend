@@ -1,3 +1,4 @@
+import "@/lib/zod-setup"; // first: Zod without the 'unsafe-eval' probe (see the file)
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
