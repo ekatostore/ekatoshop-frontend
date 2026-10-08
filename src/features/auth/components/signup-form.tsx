@@ -52,7 +52,8 @@ export function SignupForm({
   const ghanaNumber = regionOfTyped(phone) === "GH";   // MoMo (and MoMo refunds) is Ghana-only
   const [password, setPassword] = useState("");
   const [terms, setTerms] = useState(false);
-  const [whatsapp, setWhatsapp] = useState(false);
+  // WhatsApp alerts are off until the WhatsApp integration is live (the opt-in comes back then).
+  const whatsapp = false;
   const [referral, setReferral] = useState(initialReferral);
   const [showReferral, setShowReferral] = useState(Boolean(initialReferral));
   const [errors, setErrors] = useState<Errors>({});
@@ -66,7 +67,6 @@ export function SignupForm({
     if (!draft) return;
     if (draft.full_name) setName(draft.full_name);
     if (draft.email) setEmail(draft.email);
-    if (draft.whatsapp) setWhatsapp(true);
     if (!initialPhone && draft.phone) setPhone(nationalFrom(draft.phone));
   }, [initialPhone]);
 
@@ -238,9 +238,6 @@ export function SignupForm({
           </Checkbox>
           {errors.terms ? <p id="signup-terms-error" className="pl-6 text-caption text-danger">{errors.terms}</p> : null}
         </div>
-        <Checkbox size="compact" checked={whatsapp} onChange={(e) => setWhatsapp(e.target.checked)}>
-          Send me WhatsApp alerts about new group buys
-        </Checkbox>
       </div>
 
       <Button type="submit" size="mobile" block loading={pending} className="mt-1 lg:h-11">

@@ -38,7 +38,8 @@ export function GooglePhoneForm({ next, termsUrl }: { next: string; termsUrl: st
   const [sent, setSent] = useState<{ e164: string; label: string; account: GoogleAccountKind | null } | null>(null);
   const [code, setCode] = useState("");
   const [terms, setTerms] = useState(false);
-  const [whatsapp, setWhatsapp] = useState(false);
+  // WhatsApp alerts are off until the WhatsApp integration is live (the opt-in comes back then).
+  const whatsapp = false;
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [termsError, setTermsError] = useState<string | null>(null);
   const [error, setError] = useState<ActionError | null>(null);
@@ -337,9 +338,6 @@ export function GooglePhoneForm({ next, termsUrl }: { next: string; termsUrl: st
             </Checkbox>
             {termsError ? <p id="google-terms-error" className="pl-6 text-caption text-danger">{termsError}</p> : null}
           </div>
-          <Checkbox size="compact" checked={whatsapp} onChange={(e) => setWhatsapp(e.target.checked)}>
-            Send me WhatsApp alerts about new group buys
-          </Checkbox>
         </div>
       )}
 

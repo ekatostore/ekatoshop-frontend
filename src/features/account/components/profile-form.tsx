@@ -98,7 +98,7 @@ export function ProfileForm({ me, languages }: { me: { full_name: string; phone:
               </option>
             ))}
           </Select>
-          <span className="text-caption text-muted">Texts, WhatsApp messages and emails come in this language where we have it. The app itself is in English for now.</span>
+          <span className="text-caption text-muted">Texts and emails come in this language where we have it. The app itself is in English for now.</span>
         </label>
       </div>
       {msg ? <p role="status" className={cn("mt-3 text-body", msg.ok ? "text-signal-good" : "text-danger")}>{msg.text}</p> : null}

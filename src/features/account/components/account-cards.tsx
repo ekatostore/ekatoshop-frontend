@@ -196,7 +196,7 @@ const PREFS: Array<{ key: keyof NotifPrefs; label: string }> = [
   { key: "moq_reached", label: "MOQ reached on my orders" },
   { key: "shipping_updates", label: "Shipping updates" },
   { key: "closing_soon", label: "Campaigns closing soon" },
-  { key: "marketing_whatsapp", label: "New campaigns & deals (WhatsApp)" },
+  // "New campaigns & deals (WhatsApp)" returns with the WhatsApp integration.
 ];
 
 export function NotifPrefsCard({ prefs }: { prefs: NotifPrefs }) {
