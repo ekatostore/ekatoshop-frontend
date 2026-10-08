@@ -20,6 +20,7 @@ import { DataSaverCard } from "@/lib/lite/data-saver-card";
 import { PayoutNumberCard } from "@/features/account/components/payout-number-card";
 import { getPayoutState } from "@/features/account/payout-actions";
 import { YourDataCard } from "@/features/account/components/your-data-card";
+import { SecurityCard } from "@/features/account/components/security-card";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Account" };
@@ -139,6 +140,7 @@ export default async function AccountPage() {
         <div className="grid grid-cols-2 gap-5">
           {payoutState ? <PayoutNumberCard state={payoutState} /> : <span />}
           <DataSaverCard />
+          <SecurityCard />
           <YourDataCard />
           <InstallApp />
         </div>
