@@ -12,7 +12,7 @@ export const metadata = { title: "Verify your number" };
 export default async function VerifyPage({
   searchParams,
 }: {
-  searchParams: Promise<{ phone?: string | string[]; email?: string | string[]; mode?: string | string[]; resend?: string | string[]; next?: string | string[] }>;
+  searchParams: Promise<{ phone?: string | string[]; email?: string | string[]; sent_to?: string | string[]; mode?: string | string[]; resend?: string | string[]; next?: string | string[] }>;
 }) {
   const params = await searchParams;
   const phone = toE164(firstParam(params.phone) ?? "");
@@ -37,6 +37,7 @@ export default async function VerifyPage({
       <VerifyForm
         phone={phone ?? ""}
         email={email}
+        sentTo={typeof params.sent_to === "string" ? params.sent_to : null}
         mode={mode}
         initialResend={Number.isFinite(resend) && resend > 0 ? Math.min(resend, 600) : 0}
         next={target}

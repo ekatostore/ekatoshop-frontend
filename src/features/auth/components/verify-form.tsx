@@ -30,6 +30,7 @@ export type VerifyMode = "signup" | "login";
 export function VerifyForm({
   phone,
   email = null,
+  sentTo = null,
   mode,
   initialResend,
   next,
@@ -41,6 +42,8 @@ export function VerifyForm({
   phone: string;
   /** Sign-in code sent by email (verified addresses only). */
   email?: string | null;
+  /** A phone's code that went by EMAIL (countries we can't text): the masked address. */
+  sentTo?: string | null;
   mode: VerifyMode;
   initialResend: number;
   next: string;
@@ -62,7 +65,7 @@ export function VerifyForm({
 
   const phase = lockedUntil ? "locked" : codePhaseFor(error);
   const byEmail = Boolean(email) && mode === "login";
-  const intl = byEmail ? (email as string) : formatPhoneIntl(phone);
+  const intl = byEmail ? (email as string) : (sentTo ?? formatPhoneIntl(phone));
 
   // Announce state changes: move focus to the new heading (not on first paint - the code box has it).
   useEffect(() => {
@@ -157,7 +160,7 @@ export function VerifyForm({
             title: mode === "signup" ? "Enter the 6-digit code" : "Enter the code",
             subtitle: (
               <>
-                Sent by {byEmail ? "email" : "SMS"} to <span className="break-all text-ink">{intl}</span>.{" "}
+                Sent by {byEmail || sentTo ? "email" : "SMS"} to <span className="break-all text-ink">{intl}</span>.{" "}
                 <Link href={changeHref} className="whitespace-nowrap font-semibold text-accent hover:underline">
                   {byEmail ? "Use a different email" : "Change number"}
                 </Link>

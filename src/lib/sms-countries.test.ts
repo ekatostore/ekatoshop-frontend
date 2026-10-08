@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cleanCodes, countryOptions } from "./sms-countries";
+import { cleanCodes, countryOptions, regionOfTyped } from "./sms-countries";
 
 describe("phone picker countries (from the Ops setting)", () => {
   it("cleans the setting: upper-case, real countries only, no repeats, Ghana as fallback", () => {
@@ -16,5 +16,11 @@ describe("phone picker countries (from the Ops setting)", () => {
 
   it("keeps a saved number's country even if it was removed from the list", () => {
     expect(countryOptions(["GH"], "NG").map((o) => o.code)).toEqual(["GH", "NG"]);
+  });
+
+  it("reads the country of what's typed (local digits are Ghana)", () => {
+    expect(regionOfTyped("24 551 7788")).toBe("GH");
+    expect(regionOfTyped("+1 212 456 7890")).toBe("US");
+    expect(regionOfTyped("+44 7400 123456")).toBe("GB");
   });
 });

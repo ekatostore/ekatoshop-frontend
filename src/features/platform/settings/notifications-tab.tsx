@@ -213,6 +213,14 @@ export function NotificationsTab({ channels, templates }: { channels: ChannelCon
           label="Countries that can receive codes"
           hint="Phone fields on sign-up and login offer exactly these countries. Ghana uses Sailup; others use Twilio - enable the same countries in Twilio's Geo permissions."
         />
+        <CountryListSetting
+          group="notifications"
+          k="email_code_countries"
+          label="Countries that verify by email"
+          lockGhana={false}
+          exclude={["GH"]}
+          hint="For countries we can't text yet (e.g. US, Canada): sign-up asks for an email and every code goes there. Don't list a country in both."
+        />
         <Grid>
           <NumberSetting group="notifications" k="otp_per_number_hour" label="Codes per number, per hour" />
           <NumberSetting group="notifications" k="otp_per_number_day" label="Codes per number, per day" />

@@ -8,6 +8,7 @@ import { Button, Callout, Checkbox, Field, Input, PasswordInput, PhoneInput } fr
 import { trackEvent } from "@/lib/analytics";
 import { assessPassword, type PasswordPolicy } from "@/lib/auth/password";
 import { formatAsYouType, toE164 } from "@/lib/format/phone";
+import { regionOfTyped, useCodeCountries } from "@/lib/sms-countries";
 
 import { customerSignup } from "../actions";
 import { useChallenge } from "../turnstile";
@@ -45,6 +46,9 @@ export function SignupForm({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState(() => (initialPhone ? nationalFrom(initialPhone) : ""));
   const [email, setEmail] = useState("");
+  // Countries we can't text (Ops -> Notifications): their code is emailed, so email is required.
+  const { email: emailCountries } = useCodeCountries();
+  const emailNeeded = emailCountries.includes(regionOfTyped(phone));
   const [password, setPassword] = useState("");
   const [terms, setTerms] = useState(false);
   const [whatsapp, setWhatsapp] = useState(false);
@@ -98,10 +102,20 @@ export function SignupForm({
         marketing_whatsapp_opt_in: whatsapp,
       };
       // The form keeps its values while the security check (if any) runs.
+      if (emailNeeded && !email.trim()) {
+        setErrors({ email: "Enter your email - we’ll send your code there." });
+        revealField(() => document.querySelector<HTMLElement>(`[data-field="email"] input`));
+        return;
+      }
       const res = await withChallenge((token) => customerSignup(input, token));
       if (!res.ok) {
         if (res.error.code === "email_exists") {
           setErrors({ email: "That email is on another account. Sign in, or use a different email." });
+          revealField(() => document.querySelector<HTMLElement>(`[data-field="email"] input`));
+          return;
+        }
+        if (res.error.code === "email_required") {
+          setErrors({ email: res.error.detail });
           revealField(() => document.querySelector<HTMLElement>(`[data-field="email"] input`));
           return;
         }
@@ -120,6 +134,7 @@ export function SignupForm({
       }
       const query = new URLSearchParams({ phone: e164, mode: "signup", resend: String(res.data.resendAvailableIn) });
       if (next !== "/") query.set("next", next);
+      if (res.data.codeChannel === "email" && res.data.sentTo) query.set("sent_to", res.data.sentTo);
       trackEvent("Sign up started");   // account created, phone code sent (never the phone itself)
       router.push(`/verify?${query}`);
     });
@@ -166,7 +181,11 @@ export function SignupForm({
       </div>
 
       <div data-field="email">
-        <Field label="Email (optional - for receipts)" error={errors.email}>
+        <Field
+          label={emailNeeded ? "Email (we’ll send your code here)" : "Email (optional - for receipts)"}
+          hint={emailNeeded ? "We can’t text numbers in this country yet, so your code comes by email." : undefined}
+          error={errors.email}
+        >
           {(f) => (
             <Input {...f} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => { setEmail(e.target.value); clear("email"); }} invalid={Boolean(errors.email)} placeholder="ama.kyei@gmail.com" />
           )}

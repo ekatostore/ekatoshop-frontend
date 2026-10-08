@@ -29,6 +29,11 @@ export interface CustomerEntryResult {
   action: CustomerEntryAction;
   resendAvailableIn: number;
   maskedPhone: string | null;
+  /** "email" for countries we can't text (Ops -> Notifications); sentTo is then the masked email. */
+  codeChannel?: "sms" | "email";
+  sentTo?: string | null;
+  /** Sign-up for this number needs an email (the code goes there). */
+  emailRequired?: boolean;
 }
 
 /** Staff login step 1: either straight in, or a 2FA challenge. */

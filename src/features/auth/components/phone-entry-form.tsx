@@ -36,7 +36,7 @@ export function PhoneEntryForm({ next }: { next: string }) {
     formState: { errors },
   } = useForm<Values>({ resolver: zodResolver(schema), mode: "onChange", defaultValues: { phone: "" } });
 
-  function onward(action: string, resend: number, e164: string) {
+  function onward(action: string, resend: number, e164: string, sentTo?: string | null) {
     const query = new URLSearchParams({ phone: e164 });
     if (next !== "/") query.set("next", next);
     if (action === "signup") {
@@ -45,6 +45,7 @@ export function PhoneEntryForm({ next }: { next: string }) {
     }
     query.set("mode", action === "login" ? "login" : "signup");
     query.set("resend", String(resend));
+    if (sentTo) query.set("sent_to", sentTo);          // emailed (a country we can't text)
     router.push(`/verify?${query}`);
   }
 
@@ -57,7 +58,7 @@ export function PhoneEntryForm({ next }: { next: string }) {
         setFormError(res.error);
         return;
       }
-      onward(res.data.action, res.data.resendAvailableIn, e164);
+      onward(res.data.action, res.data.resendAvailableIn, e164, res.data.codeChannel === "email" ? res.data.sentTo : null);
     });
   }
 

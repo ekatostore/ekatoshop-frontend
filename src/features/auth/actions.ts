@@ -61,6 +61,10 @@ export async function startCustomerAuth(
         action: data.action,
         resendAvailableIn: data.resend_available_in,
         maskedPhone: data.masked_phone ?? null,
+        // Countries we can't text: the code goes by email (sent_to = masked email).
+        codeChannel: (data as { code_channel?: "sms" | "email" }).code_channel ?? "sms",
+        sentTo: (data as { sent_to?: string | null }).sent_to ?? null,
+        emailRequired: Boolean((data as { email_required?: boolean }).email_required),
       },
     };
   } catch (error) {
@@ -93,7 +97,7 @@ export interface SignupInput {
 export async function customerSignup(
   input: SignupInput,
   challengeToken?: string,
-): Promise<ActionResult<{ resendAvailableIn: number }>> {
+): Promise<ActionResult<{ resendAvailableIn: number; codeChannel: "sms" | "email"; sentTo: string | null }>> {
   try {
     const data = await unwrap(
       authApi().POST("/api/v1/auth/customer/signup/", {
@@ -118,7 +122,11 @@ export async function customerSignup(
         ),
       }),
     );
-    return { ok: true, data: { resendAvailableIn: data.resend_available_in ?? 0 } };
+    const dest = data as { code_channel?: "sms" | "email"; sent_to?: string | null };
+    return {
+      ok: true,
+      data: { resendAvailableIn: data.resend_available_in ?? 0, codeChannel: dest.code_channel ?? "sms", sentTo: dest.sent_to ?? null },
+    };
   } catch (error) {
     return fail(error);
   }
