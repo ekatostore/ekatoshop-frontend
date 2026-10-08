@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { Button, Callout } from "@/components/ui";
 
-import { processRefund } from "../actions";
+import { checkRefundWithPaystack, processRefund } from "../actions";
 import type { Refund } from "../types";
 import { FailedRefundDialog } from "./failed-refund-dialog";
 
@@ -32,9 +32,30 @@ export function RefundActions({ refund, canMoney }: { refund: Refund; canMoney: 
     });
   }
 
+  function checkPaystack() {
+    setError(null);
+    startTransition(async () => {
+      const res = await checkRefundWithPaystack(refund.id);
+      if (!res.ok) {
+        setError(res.error.detail);
+        return;
+      }
+      const said = [...new Set(res.data.parts.map((p) => p.paystack))].join(", ") || "nothing to check";
+      if (res.data.status === "completed") toast.success("Paystack confirms it's paid - refund completed.");
+      else if (res.data.status === "failed") toast.error("Paystack says it failed - resolve it below.");
+      else toast.message(`Still with Paystack (${said}). Card refunds can take a few working days.`);
+      router.refresh();
+    });
+  }
+
   return (
     <div className="flex flex-wrap gap-2">
       {error ? <Callout tone="error" className="w-full">{error}</Callout> : null}
+      {refund.status === "processing" ? (
+        <Button intent="secondary" size="desktop" loading={pending} onClick={checkPaystack}>
+          Check with Paystack
+        </Button>
+      ) : null}
       {refund.status === "queued" && refund.held_for_review ? (
         <Callout tone="warn" className="w-full">
           Held for review: {refund.review_reason || "needs a check"}. Sending it records your approval.

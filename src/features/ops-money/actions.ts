@@ -37,6 +37,23 @@ export async function processRefund(refundId: string): Promise<ActionResult<"awa
   }
 }
 
+export interface RefundCheck {
+  status: string;
+  parts: { part: string; paystack: string }[];
+}
+
+/** A refund stuck in "processing" (missed Paystack webhook): ask Paystack and apply its answer. */
+export async function checkRefundWithPaystack(refundId: string): Promise<ActionResult<RefundCheck>> {
+  try {
+    const res = await rawServerCall<RefundCheck>("staff", `/api/v1/finance/refunds/${encodeURIComponent(refundId)}/check-status/`, {
+      method: "POST",
+    });
+    return { ok: true, data: res };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
 /**
  * Process a hand-picked set of queued refunds one by one (there is no batch
  * endpoint that takes ids). Failures don't stop the rest; they're reported.
