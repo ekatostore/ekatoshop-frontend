@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { CUSTOMER_PROTECTED, STAFF_PROTECTED } from "@/lib/auth/protected-routes";
 import { SESSION_COOKIES } from "@/lib/auth/session";
 import { canonicalRedirect } from "@/lib/canonical-host";
 
@@ -14,12 +15,8 @@ import { canonicalRedirect } from "@/lib/canonical-host";
  *      into the app instead of showing a sign-in form.
  */
 
-/** Ops console routes that need a staff cookie. */
-// Public staff pages (reachable signed out). confirm-email: opened from an email, often on another device.
-const STAFF_PROTECTED = /^\/ops(?!\/(login|forgot-password|reset|invite|session-expired|confirm-email))/;
-
-/** Customer routes that need a customer cookie. Browsing stays public. */
-const CUSTOMER_PROTECTED = /^\/(orders|account|saved|notifications|support|checkout|password-updated|requests)(\/|$)/;
+// STAFF_PROTECTED / CUSTOMER_PROTECTED live in lib/auth/protected-routes (shared with the
+// server data helpers that redirect when a session has ended).
 
 /** Staff auth-entry screens - pointless once you hold a staff session. */
 const STAFF_AUTH = /^\/ops\/(login|forgot-password|reset)(\/|$)/;
@@ -63,6 +60,14 @@ function route(request: NextRequest): NextResponse {
   const hasStaff = request.cookies.has(SESSION_COOKIES.staff);
   const hasCustomer = request.cookies.has(SESSION_COOKIES.customer);
 
+  // Session ended (a page got a 401): drop the dead customer cookie, and DON'T bounce the
+  // login page back into the app - or it would loop straight back here.
+  if (pathname === "/login" && request.nextUrl.searchParams.get("expired") === "1") {
+    const response = NextResponse.next();
+    response.cookies.delete(SESSION_COOKIES.customer);
+    return response;
+  }
+
   // 2 ─ Already signed in → send auth screens back into the app.
   if (hasStaff && STAFF_AUTH.test(pathname)) {
     const url = request.nextUrl.clone();
@@ -99,6 +104,14 @@ function route(request: NextRequest): NextResponse {
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(pathname + search)}`;
     return NextResponse.redirect(url);
+  }
+  if (CUSTOMER_PROTECTED.test(pathname)) {
+    // Signed-in pages: tell server code which page this is, so a 401 (session ended) can
+    // send the person to sign in and back here (lib/api/session-redirect).
+    const forwarded = new Headers(request.headers);
+    forwarded.set("x-pathname", pathname);
+    forwarded.set("x-return-to", pathname + search);
+    return NextResponse.next({ request: { headers: forwarded } });
   }
 
   return NextResponse.next();

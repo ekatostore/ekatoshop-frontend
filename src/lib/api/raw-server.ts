@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 
+import { redirectIfSessionEnded } from "./session-redirect";
 import { redirectIfTwoFactorRequired } from "./two-factor";
 
 import { env } from "@/env";
@@ -45,6 +46,7 @@ export async function rawServerJson<T>(
   if (!response.ok) {
     const body: unknown = response.status === 403 ? await response.json().catch(() => undefined) : undefined;
     await redirectIfTwoFactorRequired(response.status, body);
+    await redirectIfSessionEnded(response.status, principal);
     throw new Error(`${response.status} ${response.statusText}`);
   }
   if (response.status === 204) return undefined as T;
@@ -101,6 +103,7 @@ export async function rawServerCall<T>(
       body = undefined;
     }
     await redirectIfTwoFactorRequired(response.status, body);
+    await redirectIfSessionEnded(response.status, principal);
     throw normalizeApiError(response.status, body);
   }
   if (response.status === 204) return undefined as T;
