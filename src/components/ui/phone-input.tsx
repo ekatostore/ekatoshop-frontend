@@ -41,6 +41,10 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
   const options = countryOptions(useSmsCountries(), country);
   const dial = `+${getCountryCallingCode(country)}`;
   const isGh = country === "GH";
+  // The country box already shows "+33", so the field shows only the local part (like Ghana's
+  // "054 845 2849"). The VALUE stays international ("+33 5 26 45 26 65") so every form's
+  // toE164(value) reads it unchanged.
+  const shown = isGh ? value : value.startsWith(dial) ? value.slice(dial.length).trimStart() : value;
 
   return (
     <div className={cn("flex gap-2", className)}>
@@ -74,15 +78,18 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
         type="tel"
         inputMode="tel"
         autoComplete={isGh ? "tel-national" : "tel"}
-        value={value}
+        value={shown}
         disabled={disabled}
         onChange={(event) => {
           const raw = event.target.value;
           if (isGh) return onValueChange(formatAsYouType(raw));
-          const digits = raw.startsWith("+") ? raw : `${dial}${raw.replace(/^0+/, "")}`;
-          onValueChange(new AsYouType(country).input(digits));
+          // Pasted "+33 ..." stays as is; typed local digits get the code (a leading 0 dropped).
+          const local = raw.replace(/[^\d+]/g, "");
+          if (!local) return onValueChange("");
+          const full = local.startsWith("+") ? local : `${dial}${local.replace(/^0+/, "")}`;
+          onValueChange(new AsYouType(country).input(full));
         }}
-        placeholder={isGh ? "24 551 7788" : `${dial} …`}
+        placeholder={isGh ? "24 551 7788" : "Phone number"}
         className={cn(inputVariants({ invalid: invalid ?? false }), "min-w-0 flex-1 font-mono tracking-wide")}
         {...props}
       />

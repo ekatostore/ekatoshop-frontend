@@ -49,6 +49,7 @@ export function SignupForm({
   // Countries we can't text (Ops -> Notifications): their code is emailed, so email is required.
   const { email: emailCountries } = useCodeCountries();
   const emailNeeded = emailCountries.includes(regionOfTyped(phone));
+  const ghanaNumber = regionOfTyped(phone) === "GH";   // MoMo (and MoMo refunds) is Ghana-only
   const [password, setPassword] = useState("");
   const [terms, setTerms] = useState(false);
   const [whatsapp, setWhatsapp] = useState(false);
@@ -172,7 +173,10 @@ export function SignupForm({
       </div>
 
       <div data-field="phone">
-        <Field label="Mobile Money number" hint="We verify it with a code. Refunds are paid back to this number." error={errors.phone}>
+        <Field
+          label={ghanaNumber ? "Mobile Money number" : "Phone number"}
+          hint={ghanaNumber ? "We verify it with a code. Refunds are paid back to this number." : "We verify it with a code."}
+          error={errors.phone}>
           {(f) => (
             <PhoneInput {...f} value={phone} onValueChange={(v) => { setPhone(v); clear("phone"); }} invalid={Boolean(errors.phone)} />
           )}

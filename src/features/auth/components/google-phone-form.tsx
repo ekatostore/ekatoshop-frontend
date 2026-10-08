@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 
 import { Button, Callout, Checkbox, Field, OtpInput, PhoneInput, ResendButton } from "@/components/ui";
 import { toE164 } from "@/lib/format/phone";
+import { regionOfTyped } from "@/lib/sms-countries";
 
 import { googleComplete, googleSendPhoneCode, type GoogleAccountKind } from "../actions";
 import { useChallenge } from "../turnstile";
@@ -192,7 +193,7 @@ export function GooglePhoneForm({ next, termsUrl }: { next: string; termsUrl: st
           subtitle={<>You’re signed in with {who}. Confirm your number to finish - it’s how you sign in and where Mobile Money refunds go.</>}
         />
         <AuthFormError error={error} />
-        <Field label="Mobile Money number" error={phoneError ?? undefined}>
+        <Field label={regionOfTyped(phone) === "GH" ? "Mobile Money number" : "Phone number"} error={phoneError ?? undefined}>
           {(f) => (
             <PhoneInput
               {...f}
