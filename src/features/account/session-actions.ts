@@ -11,6 +11,8 @@ export interface DeviceSession {
   user_agent?: string;
   device?: string;
   location?: string;
+  /** country_code drives the flag next to "Ghana · MTN". */
+  location_info?: { country_code?: string | null } | null;
   ip?: string;
   last_active_at?: string;
   created_at?: string;

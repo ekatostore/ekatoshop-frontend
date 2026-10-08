@@ -6,6 +6,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui";
+import { Flag } from "@/components/ui/country-select";
 import { signOutEverywhere } from "@/features/auth/actions";
 
 import { type DeviceSession, signOutDevice, signOutOthers } from "../session-actions";
@@ -40,8 +41,9 @@ export function SecurityPanel({ sessions, activity }: { sessions: DeviceSession[
                   <span className="block truncate font-semibold text-body text-ink">
                     {s.device || s.user_agent?.slice(0, 60) || "Unknown device"} {s.current ? <span className="text-caption text-signal-good">· this device</span> : null}
                   </span>
-                  <span className="block text-caption text-secondary-text">
-                    {[s.location, `last active ${when(s.last_active_at)}`].filter(Boolean).join(" · ")}
+                  <span className="flex items-center gap-1.5 text-caption text-secondary-text">
+                    {s.location_info?.country_code ? <Flag code={s.location_info.country_code} /> : null}
+                    <span className="truncate">{[s.location, `last active ${when(s.last_active_at)}`].filter(Boolean).join(" · ")}</span>
                   </span>
                 </span>
                 {!s.current ? (
