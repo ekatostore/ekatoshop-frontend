@@ -13,8 +13,21 @@ function principalFor(path: string): Principal {
   return path.startsWith("shop/") || path.startsWith("auth/customer/") ? "customer" : "staff";
 }
 
+const SITE_ORIGIN = new URL(env.NEXT_PUBLIC_APP_URL).origin;
+const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
 async function proxy(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
+  // "." / ".." / empty segments would let the path be normalised past BLOCKED (or out of
+  // /api/v1) once the upstream URL is built - refuse them outright.
+  if (path.some((seg) => seg === "" || seg === "." || seg === ".." || /[\\/]/.test(seg))) {
+    return NextResponse.json({ detail: "Not found" }, { status: 404 });
+  }
+  // Changes must come from this site (defence in depth on top of SameSite=Lax cookies).
+  const origin = request.headers.get("origin");
+  if (UNSAFE.has(request.method) && origin && origin !== SITE_ORIGIN) {
+    return NextResponse.json({ detail: "Cross-site request refused." }, { status: 403 });
+  }
   const joined = path.join("/");
   if (BLOCKED.test(joined)) return NextResponse.json({ detail: "Not found" }, { status: 404 });
 

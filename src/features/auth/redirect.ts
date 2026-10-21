@@ -8,8 +8,19 @@
 const CUSTOMER_HOME = "/";
 const STAFF_HOME = "/ops";
 
+const PROBE_ORIGIN = "https://same-site.invalid";
+
 function isSafePath(value: string): boolean {
-  return value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\");
+  if (!value.startsWith("/") || value.startsWith("//")) return false;
+  // Browsers DELETE tab/newline from URLs and treat "\" as "/": "/\t/evil.com" and "/\\evil.com"
+  // both become "//evil.com" (another site). Refuse control characters and backslashes anywhere.
+  if (/[\u0000-\u001F\u007F\\]/.test(value)) return false;
+  // Belt and braces: resolve it the way a browser would and require it to stay on this site.
+  try {
+    return new URL(value, PROBE_ORIGIN).origin === PROBE_ORIGIN;
+  } catch {
+    return false;
+  }
 }
 
 export function safeNext(
