@@ -36,8 +36,18 @@ export function proxy(request: NextRequest): NextResponse {
   return response;
 }
 
+// Pages are only ever fetched (GET/HEAD). A POST to a page is a server action ONLY when it
+// carries the Next-Action header; anything else (bots/scanners posting junk) would make
+// Next.js try to parse a form and crash ("Failed to parse body as FormData"). The API proxy
+// (/api/...) takes real POSTs and is left alone.
+const PAGE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
 function route(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
+
+  if (!PAGE_METHODS.has(request.method) && !pathname.startsWith("/api/") && !request.headers.has("next-action")) {
+    return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
 
   // Session expired: the staff cookie is still in the browser but dead on the server. Delete
   // it here, or "Sign in again" -> /ops/login would see a cookie, bounce to /ops, and loop

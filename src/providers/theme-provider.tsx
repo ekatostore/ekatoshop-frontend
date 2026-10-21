@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Theme = "light" | "dark" | "system";
@@ -76,10 +77,32 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext.Provider value={{ theme: theme ?? "system", setTheme }}>{children}</ThemeContext.Provider>;
 }
 
+/**
+ * Without the provider (it should never happen - the root layout wraps everything - but one
+ * render did, likely mid-deploy) the toggle still works instead of crashing the page: read
+ * "system", and setTheme saves + applies directly. Reported once, as a warning, with the page.
+ */
+let reportedMissing = false;
+const FALLBACK: ThemeCtx = {
+  theme: "system",
+  setTheme(next) {
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // storage unavailable
+    }
+    if (typeof document !== "undefined") applyTheme(next);
+  },
+};
+
 export function useTheme(): ThemeCtx {
   const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error("useTheme must be used within a ThemeProvider");
-  return ctx;
+  if (ctx) return ctx;
+  if (!reportedMissing) {
+    reportedMissing = true;
+    Sentry.captureMessage("useTheme rendered outside ThemeProvider (fallback used)", "warning");
+  }
+  return FALLBACK;
 }
 
 /** Runs before anything paints (inline in <head>): applies the stored theme so the first frame is already right. */
