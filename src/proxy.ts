@@ -41,11 +41,20 @@ export function proxy(request: NextRequest): NextResponse {
 // Next.js try to parse a form and crash ("Failed to parse body as FormData"). The API proxy
 // (/api/...) takes real POSTs and is left alone.
 const PAGE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+// Sentry's error reports POST to this tunnel (next.config.ts -> tunnelRoute; keep them the
+// same). Sentry wraps this middleware, so the matcher's exclusion alone isn't enough.
+const SENTRY_TUNNEL = "/monitoring";
 
 function route(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
 
-  if (!PAGE_METHODS.has(request.method) && !pathname.startsWith("/api/") && !request.headers.has("next-action")) {
+  if (
+    !PAGE_METHODS.has(request.method) &&
+    !pathname.startsWith("/api/") &&
+    pathname !== SENTRY_TUNNEL &&
+    !pathname.startsWith(`${SENTRY_TUNNEL}/`) &&
+    !request.headers.has("next-action")
+  ) {
     return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   }
 

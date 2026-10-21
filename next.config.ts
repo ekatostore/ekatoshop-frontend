@@ -73,7 +73,7 @@ export default withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
-  tunnelRoute: "/monitoring",
+  tunnelRoute: "/monitoring", // also SENTRY_TUNNEL in src/proxy.ts (its POST check lets this through)
   silent: true,
   sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
 });
